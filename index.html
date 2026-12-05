@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NutriDent – Chọn món ăn hợp với sức khỏe của bạn</title>
-<meta name="description" content="Nhập tình trạng sức khỏe và dị ứng, NutriDent gợi ý món ăn, cách nấu, nguyên liệu và thực đơn 7 ngày.">
+<title>NutriDent – Ăn gì để khỏe ?</title>
+<meta name="description" content="Nhập tình trạng sức khỏe và dị ứng, chụp ảnh thực phẩm có sẵn, NutriDent gợi ý món ăn, cách nấu, kcal và thực đơn 7 ngày qua AI.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316a34a'/%3E%3Cpath d='M32 46c-10-3-13-13-10-21 10 0 18 5 10 21z' fill='white'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
 <style>
 :root{--g9:#14532d;--g7:#15803d;--g6:#16a34a;--g4:#4ade80;--g1:#dcfce7;--g0:#f0fdf4;--ink:#10281a;--mut:#4b6355;--line:#d5e8dc;--warn:#b45309;--wbg:#fffbeb;
---serif:"Fraunces",Georgia,serif;--sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+--serif:"Fraunces",Georgia,serif;--sans:"Be Vietnam+Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{font-family:var(--sans);color:var(--ink);background:#fff;line-height:1.65;overflow-x:hidden}
@@ -23,39 +23,44 @@ h2{font-size:clamp(1.7rem,3.4vw,2.5rem);margin-bottom:14px}
 h3{font-size:1.2rem;margin-bottom:6px}
 .lead{color:var(--mut);font-size:1.08rem;max-width:60ch}
 .center{text-align:center}.center .lead{margin-inline:auto}
-/* glass với vệt sáng lướt qua */
-.glass{position:relative;overflow:hidden;background:rgba(255,255,255,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 10px 40px -12px rgba(22,101,52,.28);border-radius:22px}
-.glass::after{content:"";position:absolute;top:-20%;left:-70%;width:38%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg);animation:sweep 7s ease-in-out infinite;animation-delay:var(--d,0s);pointer-events:none}
-.glass:hover::after{animation-duration:2.2s}
-@keyframes sweep{0%{left:-70%}35%,100%{left:140%}}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:999px;font-weight:600;border:0;cursor:pointer;font:600 1rem var(--sans);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
-.btn.p{background:linear-gradient(135deg,var(--g6),var(--g7));color:#fff;box-shadow:0 10px 24px -8px rgba(21,128,61,.6)}
-.btn.p::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:sweep 5s ease-in-out infinite}
-.btn.s{background:#fff;color:var(--g7);border:1.5px solid var(--g6)}
-.btn:hover{transform:translateY(-2px)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:999px;font:600 .95rem var(--sans);border:1.5px solid transparent;cursor:pointer;transition:.2s}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn.p{background:var(--g6);color:#fff;box-shadow:0 10px 24px -10px rgba(21,128,61,.65)}
+.btn.p:hover:not(:disabled){background:var(--g7);translate:0 -1px}
+.btn.s{background:#fff;color:var(--g9);border-color:var(--line)}
+.btn.s:hover:not(:disabled){border-color:var(--g6);background:var(--g0)}
+.btn.sm{padding:8px 16px;font-size:.88rem}
+
+.glass{background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;box-shadow:0 14px 36px -18px rgba(16,40,26,.16)}
+
 /* header */
-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
-.logo{display:flex;align-items:center;gap:10px;font:700 1.4rem var(--serif);color:var(--g9)}
-.logo svg{width:38px;height:38px}
+.logo{display:inline-flex;align-items:center;gap:10px;font:700 1.4rem var(--serif);color:var(--g9)}
+.logo svg{width:38px;height:38px;flex:0 0 auto}
 .logo b{color:var(--g6)}
 .nav ul{display:flex;gap:26px;list-style:none;font-weight:500;font-size:.95rem}
 .nav ul a:hover{color:var(--g6)}
+
 /* hero */
 .hero{position:relative;padding:72px 0 96px;background:radial-gradient(900px 500px at 85% 0,var(--g1),transparent 70%),linear-gradient(#fff,var(--g0))}
-.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:float 12s ease-in-out infinite}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:float 12s ease-in-out infinite;pointer-events:none}
 @keyframes float{50%{transform:translate(30px,-30px)}}
 .hgrid{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
 .hero .lead{margin:20px 0 30px}
 .cta-row{display:flex;gap:14px;flex-wrap:wrap}
 .trust{margin-top:26px;font-size:.88rem;color:var(--mut)}
 .stack{position:relative;min-height:390px}
-.stack .glass{position:absolute;padding:20px;width:78%}
-.stack .c1{top:0;right:0;--d:0s}.stack .c2{top:130px;left:0;--d:1.5s}.stack .c3{bottom:0;right:4%;--d:3s;width:70%}
-.stack small{color:var(--mut)}.stack strong{display:block;color:var(--g9)}
+.stack .glass{position:absolute;padding:20px;width:78%;cursor:pointer;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;text-align:left}
+.stack .glass:hover{border-color:var(--g6);box-shadow:0 18px 36px -14px rgba(21,128,61,.28)}
+.stack .c1{top:0;right:0}.stack .c2{top:130px;left:0}.stack .c3{bottom:0;right:4%;width:70%}
+.stack small{color:var(--mut)}.stack strong{display:block;color:var(--g9);margin-top:2px}
+.stack .hint{display:inline-block;margin-top:8px;font-size:.78rem;font-weight:600;color:var(--g7)}
 .tag{display:inline-block;background:var(--g1);color:var(--g9);border-radius:999px;padding:2px 12px;font-size:.8rem;font-weight:600;margin:6px 6px 0 0}
 .stack .c1,.stack .c3{animation:bob 7s ease-in-out infinite}.stack .c2{animation:bob 7s ease-in-out -3s infinite}
 @keyframes bob{50%{translate:0 -10px}}
+
 /* cards */
 .grid{display:grid;gap:22px;margin-top:44px}
 .g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
@@ -64,16 +69,45 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.8);backdrop
 .card .ic{width:50px;height:50px;border-radius:14px;background:var(--g1);display:grid;place-items:center;font-size:1.5rem;margin-bottom:14px}
 .card p{color:var(--mut);font-size:.96rem}
 .alt{background:var(--g0)}
+
 /* tool */
 .tool{padding:30px;margin-top:40px}
-.tool h3{font-family:var(--sans);font-weight:600;font-size:1rem;margin:18px 0 10px;color:var(--ink)}
+.tool h3{font-family:var(--sans);font-weight:600;font-size:1rem;margin:22px 0 10px;color:var(--ink)}
 .tool h3:first-child{margin-top:0}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font:500 .92rem var(--sans);cursor:pointer;transition:.2s;color:var(--ink)}
 .chip:hover{border-color:var(--g6)}
 .chip[aria-pressed=true]{background:var(--g6);border-color:var(--g6);color:#fff;box-shadow:0 6px 16px -6px rgba(21,128,61,.7)}
-textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;min-height:70px;resize:vertical}
-.tool .btn{margin-top:20px}
+
+.custom-box{margin-top:12px;background:var(--g0);border:1px solid var(--line);border-radius:16px;padding:14px}
+.custom-box label{display:block;font-size:.88rem;font-weight:600;color:var(--g9);margin-bottom:6px}
+.custom-box input[type="text"],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+
+/* photo & ingredient scanner */
+.scanner-box{background:var(--g0);border:1.5px dashed #9fd4b3;border-radius:18px;padding:18px;margin-top:8px}
+.scanner-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.scanner-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.preview-wrap{margin-top:14px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.preview-img{width:140px;height:140px;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:#fff}
+.ing-panel{flex:1;min-width:250px}
+.ing-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ing-item{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:4px 10px 4px 12px}
+.ing-item input{border:none;background:transparent;font:500 .88rem var(--sans);color:var(--ink);width:118px;padding:2px 0}
+.ing-item input:focus{outline:none;border-bottom:1.5px solid var(--g6)}
+.ing-del{border:none;background:transparent;color:var(--mut);font-size:1.05rem;cursor:pointer;line-height:1;padding:0 2px;border-radius:50%}
+.ing-del:hover{color:#b91c1c;background:#fee2e2}
+.add-ing-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.add-ing-row input{flex:1;min-width:170px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;font:.9rem var(--sans);background:#fff}
+
+.kcal-banner{background:var(--g0);border:1px solid #bbf7d0;border-radius:16px;padding:14px 18px;margin-bottom:16px;color:var(--g9)}
+.kcal-banner strong{display:block;font-size:1rem;margin-bottom:4px}
+.kcal-banner p{font-size:.92rem;color:var(--mut)}
+
+.tool .btn-main{margin-top:22px}
+.status-msg{margin-top:12px;font-size:.92rem;color:var(--mut);min-height:22px}
+.status-msg.err{color:#b91c1c;font-weight:500}
+
 #out{margin-top:36px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
 .tab{padding:10px 20px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:600 .95rem var(--sans);cursor:pointer}
@@ -83,35 +117,44 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12
 @keyframes in{from{opacity:0;translate:0 8px}}
 .warn{background:var(--wbg);border:1px solid #fde68a;color:var(--warn);border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:.92rem}
 .dish{background:#fff;border:1px solid var(--line);border-radius:18px;margin-bottom:12px;overflow:hidden}
-.dish summary{cursor:pointer;padding:16px 20px;display:flex;align-items:center;gap:14px;font-weight:600;list-style:none}
+.dish summary{cursor:pointer;padding:16px 20px;display:flex;align-items:center;gap:14px;font-weight:600;list-style:none;flex-wrap:wrap}
 .dish summary::-webkit-details-marker{display:none}
 .dish summary::after{content:"+";margin-left:auto;font-size:1.4rem;color:var(--g6);transition:transform .25s}
 .dish[open] summary::after{transform:rotate(45deg)}
 .dish .em{font-size:1.7rem}
-.dish .body{padding:0 20px 20px;display:grid;grid-template-columns:1fr 1.4fr;gap:20px;color:var(--mut);font-size:.95rem}
+.kcal-pill{background:var(--g1);color:var(--g9);font-size:.8rem;font-weight:600;padding:3px 10px;border-radius:999px}
+.dish .body{padding:0 20px 20px;color:var(--mut);font-size:.95rem}
+.recipe-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}
+.recipe-bar span{font-size:.85rem;font-weight:600;color:var(--g9)}
+.r-btn{border:1px solid var(--line);background:var(--g0);color:var(--g9);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:600;cursor:pointer}
+.r-btn[aria-pressed=true]{background:var(--g7);color:#fff;border-color:var(--g7)}
+.dish-cols{display:grid;grid-template-columns:1fr 1.4fr;gap:20px}
 .dish h4{color:var(--g9);margin-bottom:6px}
 .dish ol,.dish ul{padding-left:20px}
+.dish .note-cook{margin-top:12px;font-size:.88rem;color:var(--mut);background:var(--g0);padding:8px 12px;border-radius:10px}
+
 .week{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:#fff}
-.week table{border-collapse:collapse;width:100%;min-width:640px;font-size:.92rem}
+.week table{border-collapse:collapse;width:100%;min-width:680px;font-size:.92rem}
 .week th,.week td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 .week th{background:var(--g1);color:var(--g9)}
 .week tr:last-child td{border:0}
 .adv{background:#fff;border:1px solid var(--line);border-left:5px solid var(--g6);border-radius:14px;padding:16px 20px;margin-bottom:12px}
 .adv h4{color:var(--g9)}.adv li{margin:4px 0 0 18px;color:var(--mut);font-size:.95rem}
 .adv small{display:block;margin-top:8px;color:#6b8577}
+
 /* cta + faq */
 .cta{background:linear-gradient(135deg,var(--g9),var(--g7));color:#fff;border-radius:32px;padding:60px 28px;position:relative;overflow:hidden}
 .cta h2{color:#fff}.cta .lead{color:#d1fae5}
 .cta .btn{background:#fff;color:var(--g9);margin-top:24px}
-.cta::after{content:"";position:absolute;top:0;left:-60%;width:30%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.2),transparent);transform:skewX(-20deg);animation:sweep 6s infinite}
 .faq{max-width:780px;margin:40px auto 0}
 .faq details{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;padding:4px 22px}
 .faq summary{cursor:pointer;padding:16px 0;font-weight:600;color:var(--g9)}
 .faq p{padding-bottom:16px;color:var(--mut)}
 footer{background:var(--g0);padding:44px 0;font-size:.88rem;color:var(--mut);border-top:1px solid var(--line)}
+footer .f-logo{display:inline-flex;align-items:center;gap:8px;font:700 1.25rem var(--serif);color:var(--g9)}
 footer p{margin-top:10px;max-width:90ch}
 .rv{opacity:0;translate:0 24px;transition:opacity .7s,translate .7s}.rv.on{opacity:1;translate:0}
-@media(max-width:860px){.hgrid{grid-template-columns:1fr}.stack{min-height:360px}.nav ul{display:none}.dish .body{grid-template-columns:1fr}section{padding:64px 0}}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}.stack{min-height:360px}.nav ul{display:none}.dish-cols{grid-template-columns:1fr}section{padding:64px 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;translate:0}}
 @media print{header,.hero,.alt,.cta,.faq,#tool .tool,.tabs,footer .nobr{display:none}.pane[hidden]{display:block!important}}
 </style>
@@ -120,10 +163,9 @@ footer p{margin-top:10px;max-width:90ch}
 <header><div class="wrap nav">
   <a href="#top" class="logo" aria-label="NutriDent">
     <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
-      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#15803d"/></linearGradient></defs>
-      <path d="M32 7c-5 0-8 2.5-13 2.5C12.500 9.500 7 15 7 23c0 8 4 12 6 22 1.500 7 3 14 7 14 3.500 0 3.500-11 12-11s8.500 11 12 11c4 0 5.500-7 7-14 2-10 6-14 6-22 0-8-5.500-13.500-12-13.500C40 9.500 37 7 32 7z" fill="url(#lg)"/>
-      <path d="M32 44c-9-2.500-12-11-9.500-19 9-.5 16 4.500 9.500 19z" fill="#fff"/>
-      <path d="M32 44c-1-6-3-10-6.500-14" fill="none" stroke="#16a34a" stroke-width="1.800" stroke-linecap="round"/>
+      <rect width="64" height="64" rx="18" fill="#16a34a"/>
+      <path d="M18 44c2-16 14-26 30-26-1 17-10 27-30 26z" fill="#fff"/>
+      <path d="M20 42c8-7 16-14 25-21" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/>
     </svg>Nutri<b>Dent</b></a>
   <ul><li><a href="#loi-ich">Lợi ích</a></li><li><a href="#tinh-nang">Tính năng</a></li><li><a href="#thu">Dùng thử</a></li><li><a href="#faq">Hỏi đáp</a></li></ul>
   <a href="#thu" class="btn p" style="padding:10px 20px">Bắt đầu</a>
@@ -136,14 +178,29 @@ footer p{margin-top:10px;max-width:90ch}
   <div class="wrap hgrid">
     <div>
       <h1>Ăn đúng với cơ thể bạn, từ bữa sáng đến bữa tối</h1>
-      <p class="lead">Cho NutriDent biết bạn đang có vấn đề sức khỏe gì và dị ứng với thứ gì. Bạn nhận ngay món ăn phù hợp, cách nấu tại nhà, danh sách nguyên liệu và thực đơn cho cả tuần.</p>
+      <p class="lead">Cho NutriDent biết tình trạng sức khỏe, dị ứng và chụp ảnh thực phẩm đang có. AI nhận diện nguyên liệu để bạn chỉnh sửa rồi tự gợi ý món ăn, cách nấu, kcal và thực đơn 7 ngày.</p>
       <div class="cta-row"><a href="#thu" class="btn p">Gợi ý món cho tôi</a><a href="#tinh-nang" class="btn s">Xem tính năng</a></div>
-      <p class="trust">Dựa trên khuyến cáo của WHO, AHA, ADA, ACR, KDIGO, AASLD và Viện Dinh dưỡng Quốc gia.</p>
+      <p class="trust">Dựa trên khuyến cáo của WHO, AHA, ADA, ACR, KDIGO, AASLD, ISSN và Viện Dinh dưỡng Quốc gia.</p>
     </div>
-    <div class="stack" aria-hidden="true">
-      <div class="glass c1"><small>Huyết áp cao</small><strong>Canh bầu nấu thịt nạc</strong><span class="tag">Ít muối</span><span class="tag">Giàu kali</span></div>
-      <div class="glass c2"><small>Tiểu đường típ 2</small><strong>Cơm gạo lứt và rau luộc</strong><span class="tag">Nhiều chất xơ</span></div>
-      <div class="glass c3"><small>Dị ứng hải sản</small><strong>Đã loại món có hải sản</strong><span class="tag">An toàn hơn</span></div>
+    <div class="stack">
+      <button type="button" class="glass c1" data-preset="ha">
+        <small>Huyết áp cao</small>
+        <strong>Canh bầu nấu thịt nạc</strong>
+        <span class="tag">Ít muối</span><span class="tag">Giàu kali</span>
+        <span class="hint">Bấm để tạo thực đơn AI →</span>
+      </button>
+      <button type="button" class="glass c2" data-preset="dm">
+        <small>Tiểu đường típ 2</small>
+        <strong>Cơm gạo lứt và rau luộc</strong>
+        <span class="tag">Nhiều chất xơ</span>
+        <span class="hint">Bấm để tạo thực đơn AI →</span>
+      </button>
+      <button type="button" class="glass c3" data-preset="allergy_seafood">
+        <small>Dị ứng hải sản</small>
+        <strong>Đã loại món có hải sản</strong>
+        <span class="tag">An toàn hơn</span>
+        <span class="hint">Bấm để tạo thực đơn AI →</span>
+      </button>
     </div>
   </div>
 </section>
@@ -152,50 +209,112 @@ footer p{margin-top:10px;max-width:90ch}
   <h2>Vì sao nên chọn bữa ăn theo tình trạng sức khỏe</h2>
   <p class="lead">Cùng một món, người này ăn tốt nhưng người khác lại cần tránh. NutriDent giúp bạn khỏi phải tự đoán.</p>
   <div class="grid g4" style="text-align:left">
-    <div class="glass card" style="--d:0s"><div class="ic">🛡️</div><h3>Tránh món có hại</h3><p>Tự động loại món chứa chất bạn dị ứng hoặc không hợp với bệnh lý đã chọn.</p></div>
-    <div class="glass card" style="--d:.8s"><div class="ic">🍲</div><h3>Nấu được ngay</h3><p>Mỗi món có nguyên liệu và các bước làm tại nhà, dùng thực phẩm quen thuộc ở Việt Nam.</p></div>
-    <div class="glass card" style="--d:1.6s"><div class="ic">📅</div><h3>Đỡ nghĩ mỗi ngày</h3><p>Thực đơn 7 ngày, đủ bữa sáng, trưa, tối, không lặp lại quá nhiều.</p></div>
-    <div class="glass card" style="--d:2.4s"><div class="ic">📚</div><h3>Lời khuyên có nguồn</h3><p>Mỗi lời khuyên nêu rõ tổ chức y khoa đưa ra khuyến cáo đó.</p></div>
+    <div class="glass card"><div class="ic">🛡️</div><h3>Tránh món có hại</h3><p>AI loại trừ món chứa chất bạn dị ứng hoặc không phù hợp với tình trạng sức khỏe đã chọn.</p></div>
+    <div class="glass card"><div class="ic">📸</div><h3>Quét ảnh nguyên liệu</h3><p>Chụp hoặc tải ảnh thực phẩm đang có, chỉnh sửa tên món thoải mái trước khi lên thực đơn.</p></div>
+    <div class="glass card"><div class="ic">🔥</div><h3>Tính kcal &amp; công thức</h3><p>Ước lượng kcal cho mục tiêu giảm cân hoặc tập cơ, kèm nhiều cách chế biến linh hoạt.</p></div>
+    <div class="glass card"><div class="ic">📚</div><h3>Lời khuyên có nguồn</h3><p>Mỗi lời khuyên nêu rõ tổ chức y khoa đưa ra khuyến cáo đó.</p></div>
   </div>
 </div></section>
 
 <section id="tinh-nang" class="alt"><div class="wrap">
-  <div class="center rv"><h2>Những gì NutriDent làm cho bạn</h2><p class="lead">Bốn bước, chỉ mất khoảng một phút.</p></div>
+  <div class="center rv"><h2>Những gì NutriDent làm cho bạn</h2><p class="lead">Chọn thông tin, quét ảnh thực phẩm (nếu có) và nhận ngay thực đơn từ AI.</p></div>
   <div class="grid g3 rv">
-    <div class="glass card"><div class="ic">🩺</div><h3>Nhập tình trạng sức khỏe</h3><p>Chọn huyết áp cao hoặc thấp, tiểu đường, mỡ máu, gút, bệnh thận mạn, đau dạ dày, thiếu máu, gan nhiễm mỡ, thừa cân hoặc nhu cầu tập luyện.</p></div>
-    <div class="glass card" style="--d:1s"><div class="ic">🥜</div><h3>Khai báo dị ứng</h3><p>Sữa, trứng, đậu phộng, hạt cây, đậu nành, gluten, cá, tôm cua. Món chứa chất đó sẽ bị loại.</p></div>
-    <div class="glass card" style="--d:2s"><div class="ic">👩‍🍳</div><h3>Món ăn và công thức</h3><p>Danh sách món phù hợp, kèm nguyên liệu, cách làm và lưu ý khi nấu.</p></div>
-    <div class="glass card" style="--d:3s"><div class="ic">🗓️</div><h3>Thực đơn một tuần</h3><p>Bảng thực đơn 7 ngày, có thể in ra để dán tủ lạnh.</p></div>
-    <div class="glass card" style="--d:4s"><div class="ic">💬</div><h3>Lời khuyên theo bệnh</h3><p>Nên ăn gì, nên hạn chế gì, kèm nguồn khuyến cáo y khoa.</p></div>
-    <div class="glass card" style="--d:5s"><div class="ic">⚠️</div><h3>Nhắc khi cần gặp bác sĩ</h3><p>Với bệnh thận, thuốc đang dùng hay triệu chứng bất thường, NutriDent nhắc bạn hỏi ý kiến chuyên môn.</p></div>
+    <div class="glass card"><div class="ic">🩺</div><h3>Nhập tình trạng sức khỏe</h3><p>Chọn Bình thường, huyết áp cao/thấp, tiểu đường, mỡ máu, gút, bệnh thận mạn, đau dạ dày, thiếu máu, gan nhiễm mỡ, thừa cân hoặc tập cơ.</p></div>
+    <div class="glass card"><div class="ic">🥜</div><h3>Khai báo dị ứng</h3><p>Chọn Không dị ứng, các nhóm dị ứng phổ biến hoặc Khác để tự nhập nguyên liệu cần tránh.</p></div>
+    <div class="glass card"><div class="ic">📷</div><h3>Chụp ảnh &amp; sửa danh sách</h3><p>AI liệt kê thực phẩm trong ảnh; bạn có thể sửa tên, xóa hoặc thêm nguyên liệu thủ công trước khi tạo thực đơn.</p></div>
+    <div class="glass card"><div class="ic">👩‍🍳</div><h3>Món ăn, nhiều cách nấu &amp; kcal</h3><p>AI tự chọn món, viết nguyên liệu, bước làm và tính kcal phù hợp với mục tiêu của bạn.</p></div>
+    <div class="glass card"><div class="ic">🗓️</div><h3>Thực đơn một tuần</h3><p>Bảng thực đơn 7 ngày đủ sáng, trưa, tối và tổng kcal ước tính mỗi ngày.</p></div>
+    <div class="glass card"><div class="ic">⚠️</div><h3>Nhắc khi cần gặp bác sĩ</h3><p>Với bệnh thận, thuốc đang dùng hay triệu chứng bất thường, NutriDent nhắc bạn hỏi ý kiến chuyên môn.</p></div>
   </div>
 </div></section>
 
 <section id="thu"><div class="wrap">
-  <div class="center rv"><h2>Dùng thử ngay</h2><p class="lead">Chọn những mục đúng với bạn. Có thể chọn nhiều mục cùng lúc.</p></div>
+  <div class="center rv"><h2>Dùng thử ngay</h2><p class="lead">Chọn những mục đúng với bạn, thêm ảnh thực phẩm nếu muốn rồi bấm tạo thực đơn AI.</p></div>
   <div class="glass tool rv">
     <h3>Tình trạng sức khỏe hoặc mục tiêu</h3>
     <div class="chips" id="conds"></div>
+
     <h3>Bạn dị ứng với gì?</h3>
     <div class="chips" id="alls"></div>
+    <div class="custom-box" id="otherAllergyBox" hidden>
+      <label for="otherAllergyInput">Nhập dị ứng khác (cách nhau bằng dấu phẩy)</label>
+      <input type="text" id="otherAllergyInput" placeholder="Ví dụ: dứa, kiwi, thịt bò, hành tây...">
+    </div>
+
+    <h3>Chụp hoặc tải ảnh thực phẩm đang có (tùy chọn)</h3>
+    <div class="scanner-box">
+      <div class="scanner-top">
+        <div class="scanner-actions">
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+          <input type="file" id="galleryInput" accept="image/*" hidden>
+          <button type="button" class="btn s sm" id="btnTakePhoto">📸 Chụp ảnh</button>
+          <button type="button" class="btn s sm" id="btnPickGallery">🖼️ Chọn ảnh từ thiết bị</button>
+          <button type="button" class="btn p sm" id="btnScanPhoto" disabled>🔍 Nhận diện thực phẩm bằng AI</button>
+          <button type="button" class="btn s sm" id="btnClearPhoto" hidden>Xóa ảnh</button>
+        </div>
+        <div style="min-width:190px">
+          <select id="visionModel" aria-label="Mô hình nhận diện ảnh">
+            <option value="gemini-3.8-flash" selected>Model ảnh: Gemini 3.8 Flash</option>
+            <option value="gemini-3.5-flash-lite">Model ảnh: Gemini 3.5 Flash Lite</option>
+            <option value="gemini-3.1-flash-lite">Model ảnh: Gemini 3.1 Flash Lite</option>
+            <option value="gemini-4-hydrogen">Model ảnh: Gemini 4 Hydrogen</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="preview-wrap" id="previewWrap" hidden>
+        <img id="photoPreview" class="preview-img" alt="Ảnh thực phẩm đã chọn">
+        <div class="ing-panel">
+          <strong style="color:var(--g9);font-size:.92rem">Danh sách thực phẩm AI tìm thấy (bạn có thể sửa tên hoặc xóa):</strong>
+          <div class="ing-list" id="ingList"></div>
+          <div class="add-ing-row">
+            <input type="text" id="newIngInput" placeholder="Thêm nguyên liệu (vd: cải xanh, ức gà...)">
+            <button type="button" class="btn s sm" id="btnAddIng">+ Thêm</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ing-panel" id="manualIngOnly" style="margin-top:12px">
+        <strong style="color:var(--g9);font-size:.92rem">Nguyên liệu hiện có trong bếp / tủ lạnh:</strong>
+        <div class="ing-list" id="ingListManual"></div>
+        <div class="add-ing-row">
+          <input type="text" id="newIngInputManual" placeholder="Nhập nguyên liệu bạn đang có (vd: trứng, bí đỏ, cà chua...)">
+          <button type="button" class="btn s sm" id="btnAddIngManual">+ Thêm nguyên liệu</button>
+        </div>
+      </div>
+    </div>
+
     <h3>Thông tin khác (thuốc đang dùng, tiền sử bệnh, bệnh khác)</h3>
     <textarea id="other" placeholder="Ví dụ: đang dùng thuốc chống đông, từng phẫu thuật dạ dày..."></textarea>
-    <button class="btn p" id="go">Gợi ý món cho tôi</button>
+
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px">
+      <button type="button" class="btn p" id="go">Gợi ý món cho tôi</button>
+      <select id="mealModel" style="width:auto;min-width:220px" aria-label="Mô hình tạo thực đơn">
+        <option value="gemini-3.5-flash-lite" selected>Thực đơn: Gemini 3.5 Flash Lite</option>
+        <option value="gemini-3.1-flash-lite">Thực đơn: Gemini 3.1 Flash Lite</option>
+        <option value="gemini-3.8-flash">Thực đơn: Gemini 3.8 Flash</option>
+        <option value="gemini-4-hydrogen">Thực đơn: Gemini 4 Hydrogen</option>
+      </select>
+    </div>
+    <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
   </div>
+
   <div id="out" hidden>
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" data-t="p1" aria-selected="true">Món gợi ý</button>
-      <button class="tab" role="tab" data-t="p2" aria-selected="false">Thực đơn 7 ngày</button>
-      <button class="tab" role="tab" data-t="p3" aria-selected="false">Lời khuyên</button>
+      <button type="button" class="tab" role="tab" data-t="p1" aria-selected="true">Món gợi ý</button>
+      <button type="button" class="tab" role="tab" data-t="p2" aria-selected="false">Thực đơn 7 ngày</button>
+      <button type="button" class="tab" role="tab" data-t="p3" aria-selected="false">Lời khuyên</button>
     </div>
-    <div class="pane" id="p1"></div><div class="pane" id="p2" hidden></div><div class="pane" id="p3" hidden></div>
+    <div class="pane" id="p1"></div>
+    <div class="pane" id="p2" hidden></div>
+    <div class="pane" id="p3" hidden></div>
   </div>
 </div></section>
 
 <section class="alt"><div class="wrap">
   <div class="cta glass center rv" style="border-radius:32px">
     <h2>Bữa ăn tiếp theo của bạn có thể tốt hơn</h2>
-    <p class="lead">Mất một phút để chọn tình trạng sức khỏe, và bạn có thực đơn cho cả tuần.</p>
+    <p class="lead">Chọn tình trạng sức khỏe, chụp ảnh nguyên liệu và để AI lên thực đơn cho cả tuần.</p>
     <a href="#thu" class="btn">Tạo thực đơn của tôi</a>
   </div>
 </div></section>
@@ -205,84 +324,704 @@ footer p{margin-top:10px;max-width:90ch}
   <div class="faq">
     <details><summary>NutriDent có thay thế bác sĩ hoặc chuyên gia dinh dưỡng không?</summary><p>Không. NutriDent chỉ đưa ra gợi ý tham khảo theo khuyến cáo chung. Người đang điều trị bệnh, đặc biệt bệnh thận, tiểu đường dùng insulin, hoặc phụ nữ mang thai, cần được bác sĩ hay chuyên gia dinh dưỡng điều chỉnh chế độ ăn riêng.</p></details>
     <details><summary>Thông tin y khoa lấy từ đâu?</summary><p>Từ các khuyến cáo công khai của WHO (muối), AHA (mỡ máu, tim mạch), ADA (tiểu đường), ACR (gút), KDIGO (bệnh thận mạn), AASLD (gan nhiễm mỡ), ISSN (dinh dưỡng thể thao) và Viện Dinh dưỡng Quốc gia Việt Nam. Mỗi lời khuyên đều ghi nguồn.</p></details>
-    <details><summary>Nếu tôi dị ứng nặng thì sao?</summary><p>NutriDent loại các món có chất bạn đã chọn, nhưng thực phẩm đóng gói có thể chứa dị nguyên ẩn. Hãy luôn đọc nhãn thành phần, và nếu từng bị sốc phản vệ, hãy hỏi bác sĩ dị ứng trước khi thay đổi chế độ ăn.</p></details>
+    <details><summary>Nếu tôi dị ứng nặng thì sao?</summary><p>NutriDent yêu cầu AI loại các món có chất dị ứng bạn đã chọn hoặc nhập thêm, nhưng thực phẩm đóng gói hoặc món chế biến sẵn có thể chứa dị nguyên ẩn. Hãy luôn đọc nhãn thành phần và hỏi bác sĩ dị ứng nếu từng bị phản ứng nặng.</p></details>
     <details><summary>Tôi đang dùng thuốc, có ăn được các món này không?</summary><p>Một số thuốc tương tác với thực phẩm. Ví dụ thuốc chống đông warfarin cần giữ lượng rau xanh (vitamin K) ổn định. Hãy ghi thuốc vào ô thông tin khác và hỏi bác sĩ hoặc dược sĩ.</p></details>
-    <details><summary>Dữ liệu sức khỏe của tôi có bị lưu không?</summary><p>Không. Mọi thứ chạy ngay trên trình duyệt của bạn, không gửi đi đâu và không lưu lại.</p></details>
-    <details><summary>Có dùng được cho người khỏe mạnh không?</summary><p>Có. Bạn có thể chọn mục tập luyện, giảm cân, hoặc không chọn gì để nhận các món cân bằng cho người trưởng thành khỏe mạnh.</p></details>
+    <details><summary>Ảnh và thông tin tôi nhập được xử lý thế nào?</summary><p>Ảnh được nén nhẹ trên trình duyệt rồi gửi qua máy chủ trung gian của NutriDent tới Gemini API để nhận diện nguyên liệu và sinh thực đơn. Tránh nhập thông tin cá nhân nhạy cảm vào ô ghi chú.</p></details>
+    <details><summary>Có dùng được cho người khỏe mạnh không?</summary><p>Có. Bạn có thể chọn mục Bình thường, tập cơ, giảm cân hoặc không chọn gì để nhận các món cân bằng cho người trưởng thành.</p></details>
   </div>
 </div></section>
 </main>
 
 <footer><div class="wrap">
-  <div class="logo" style="font-size:1.2rem">NutriDent</div>
+  <div class="f-logo">NutriDent</div>
   <p><b>Lưu ý quan trọng:</b> nội dung chỉ mang tính thông tin, không phải chẩn đoán hay điều trị y tế, và không thay thế tư vấn của bác sĩ. Nếu có triệu chứng bất thường hoặc đang điều trị bệnh, hãy hỏi ý kiến nhân viên y tế trước khi thay đổi chế độ ăn.</p>
   <p>Nguồn tham khảo: WHO – Hướng dẫn về natri; AHA – Khuyến cáo chế độ ăn tim mạch; ADA – Standards of Care (dinh dưỡng); ACR 2020 – Hướng dẫn điều trị gút; KDIGO 2024 – Bệnh thận mạn; AASLD 2023 – Gan nhiễm mỡ; ISSN – Protein và tập luyện; Viện Dinh dưỡng Quốc gia – Bảng thành phần thực phẩm Việt Nam.</p>
 </div></footer>
 
 <script>
-const COND={
-ha:{l:"Huyết áp cao",ic:"🫀"},hl:{l:"Huyết áp thấp",ic:"💧"},dm:{l:"Tiểu đường típ 2",ic:"🩸"},lipid:{l:"Mỡ máu cao",ic:"🧈"},
-ckd:{l:"Bệnh thận mạn",ic:"🫘"},gout:{l:"Gút",ic:"🦶"},gerd:{l:"Đau dạ dày / trào ngược",ic:"🔥"},liver:{l:"Gan nhiễm mỡ",ic:"🫁"},
-anemia:{l:"Thiếu máu thiếu sắt",ic:"🩹"},weight:{l:"Thừa cân, cần giảm cân",ic:"⚖️"},gym:{l:"Tập thể dục, tăng cơ",ic:"🏋️"}};
-const ALL={milk:"Sữa",egg:"Trứng",peanut:"Đậu phộng",nut:"Hạt cây (óc chó, hạnh nhân...)",soy:"Đậu nành",gluten:"Gluten (lúa mì)",fish:"Cá",shell:"Tôm, cua, sò"};
-const ADV={
-ha:["Hạn chế muối dưới 5 g/ngày (khoảng 2 g natri), theo khuyến cáo của WHO. Giảm nước mắm, bột canh, đồ muối, mì gói.","Theo chế độ DASH: nhiều rau, trái cây, ngũ cốc nguyên hạt, sữa ít béo, ít chất béo bão hòa.","Hạn chế rượu bia và đo huyết áp đều đặn."],
-hl:["Uống đủ nước, chia nhỏ bữa ăn, không bỏ bữa sáng.","Đứng dậy chậm khi đổi tư thế. Hạn chế rượu bia.","Huyết áp thấp có thể do nhiều nguyên nhân. Nếu hay chóng mặt hoặc ngất, hãy đi khám, đừng tự tăng muối."],
-dm:["Ưu tiên rau không chứa tinh bột, ngũ cốc nguyên hạt, đạm nạc. Hạn chế nước ngọt, bánh kẹo, nước ép đóng chai.","Chia đều lượng tinh bột giữa các bữa, tránh ăn một bữa quá nhiều cơm.","Theo dõi đường huyết và điều chỉnh thuốc theo hướng dẫn của bác sĩ."],
-lipid:["Giữ chất béo bão hòa ở mức khoảng 5–6% năng lượng, tránh chất béo chuyển hóa. Hạn chế mỡ động vật, da gia cầm, đồ chiên rán.","Tăng chất xơ hòa tan (yến mạch, đậu, rau củ) và ăn cá 2 bữa mỗi tuần nếu không dị ứng.","Dùng dầu ô liu hoặc dầu thực vật với lượng vừa phải."],
-ckd:["Hạn chế muối. KDIGO khuyến cáo dưới 2 g natri/ngày (khoảng 5 g muối) cho người bệnh thận mạn.","Lượng đạm, kali và phospho phụ thuộc giai đoạn bệnh và kết quả xét nghiệm. Cần chuyên gia dinh dưỡng thận hướng dẫn riêng, không tự áp dụng.","Thực đơn ở đây rất hạn chế món để đảm bảo thận trọng, chỉ nên coi là tham khảo."],
-gout:["Hạn chế nội tạng, thịt đỏ, hải sản giàu purin, bia rượu và đồ uống có đường fructose (ACR 2020).","Uống đủ nước trong ngày. Rau, đậu, sữa ít béo nhìn chung an toàn.","Nếu thừa cân, giảm cân từ từ giúp giảm axit uric."],
-gerd:["Ăn bữa nhỏ, chia nhiều lần. Không nằm trong 2–3 giờ sau ăn.","Hạn chế món cay, chua, chiên béo, cà phê, rượu bia nếu bạn thấy chúng gây triệu chứng.","Nâng cao đầu giường. Đau kéo dài, nuốt khó, sụt cân, đi ngoài phân đen cần đi khám sớm."],
-liver:["Giảm cân 7–10% trọng lượng cơ thể nếu thừa cân giúp cải thiện gan (AASLD).","Ăn theo kiểu Địa Trung Hải: rau, cá, ngũ cốc nguyên hạt, dầu ô liu. Hạn chế đường tự do và rượu bia."],
-anemia:["Ăn thực phẩm giàu sắt (thịt nạc đỏ, đậu, rau lá xanh đậm) kèm thực phẩm giàu vitamin C như cam, ổi.","Tránh trà và cà phê sát giờ ăn vì làm giảm hấp thu sắt.","Thiếu máu có nhiều nguyên nhân. Cần xét nghiệm và theo hướng dẫn của bác sĩ trước khi tự bổ sung viên sắt."],
-weight:["Tạo mức thâm hụt năng lượng vừa phải thay vì nhịn ăn. Tăng rau, đạm nạc, hạn chế đồ uống có đường.","Ăn chậm, ngủ đủ giấc và vận động đều đặn."],
-gym:["ISSN khuyến cáo khoảng 1,4–2,0 g đạm/kg cân nặng mỗi ngày cho người tập luyện, chia đều các bữa.","Ăn tinh bột và đạm sau tập, uống đủ nước. Người có bệnh thận cần hỏi bác sĩ trước khi tăng đạm."]};
-const SRC={ha:"WHO; AHA",hl:"Tham khảo chung, cần bác sĩ đánh giá",dm:"ADA Standards of Care",lipid:"AHA",ckd:"KDIGO 2024",gout:"ACR 2020",gerd:"Khuyến cáo lối sống của ACG",liver:"AASLD 2023",anemia:"Khuyến cáo chung về thiếu sắt",weight:"WHO",gym:"ISSN"};
-/* t: b=sáng, m=trưa/tối; c=hợp với; x=nên tránh với; a=chất gây dị ứng */
-const D=[
-{n:"Cháo yến mạch rau củ",e:"🥣",t:"b",c:["dm","lipid","ha","gerd","weight","liver"],x:["ckd"],a:["gluten"],i:["40 g yến mạch cán dẹt","300 ml nước hoặc nước hầm xương không muối","1/2 củ cà rốt","1 nắm rau cải","1 muỗng cà phê dầu ô liu"],s:["Đun sôi nước, cho yến mạch vào nấu 5–7 phút.","Thêm cà rốt thái hạt lựu, nấu đến khi mềm.","Cho rau vào, nhỏ dầu ô liu, nêm rất nhạt."]},
-{n:"Cháo thịt nạc bí đỏ",e:"🎃",t:"b",c:["gerd","ckd","hl","ha","weight"],x:[],a:[],i:["50 g gạo","50 g thịt nạc heo xay","100 g bí đỏ","Hành lá, gừng lát mỏng"],s:["Nấu gạo với nước đến khi nở mềm.","Cho bí đỏ cắt nhỏ vào nấu 10 phút.","Thêm thịt nạc đã xào sơ, nêm nhạt, rắc hành lá."]},
-{n:"Khoai lang luộc và trứng luộc",e:"🍠",t:"b",c:["gym","anemia","hl"],x:["ckd"],a:["egg"],i:["200 g khoai lang","2 quả trứng gà","1 quả cam hoặc ổi ăn kèm"],s:["Luộc khoai lang khoảng 20 phút đến khi mềm.","Luộc trứng 9–10 phút, ngâm nước lạnh rồi bóc vỏ.","Ăn kèm trái cây giàu vitamin C."]},
-{n:"Sữa chua không đường, chuối và hạt",e:"🥛",t:"b",c:["gym","gerd"],x:["ckd","dm"],a:["milk","nut"],i:["150 g sữa chua không đường","1 quả chuối nhỏ","15 g hạnh nhân hoặc óc chó"],s:["Cho sữa chua vào bát.","Thái chuối thành lát, đặt lên trên.","Rắc hạt đã đập nhỏ."]},
-{n:"Canh bầu nấu thịt nạc",e:"🥒",t:"m",c:["ha","gout","ckd","gerd","weight","liver"],x:[],a:[],i:["300 g bầu","80 g thịt nạc heo băm","1 củ hành khô","Hành lá, nước"],s:["Gọt bầu, cắt khúc vừa ăn.","Phi hành khô, xào sơ thịt băm.","Thêm nước, đun sôi rồi cho bầu vào nấu 8–10 phút. Nêm rất nhạt."]},
-{n:"Canh bí xanh thịt nạc",e:"🥬",t:"m",c:["ha","gerd","ckd","gout","weight"],x:[],a:[],i:["300 g bí xanh","80 g thịt nạc băm","Hành lá","500 ml nước"],s:["Bí xanh gọt vỏ, cắt miếng.","Đun sôi nước, cho thịt băm vào vớt bọt.","Cho bí vào nấu 7–8 phút, nêm nhạt, thêm hành lá."]},
-{n:"Cá thu hấp gừng",e:"🐟",t:"m",c:["lipid","ha","dm","gym","liver"],x:["gout","ckd"],a:["fish"],i:["150 g phi lê cá thu","Gừng lát, hành lá","1 muỗng cà phê nước tương ít muối","Rau luộc ăn kèm"],s:["Ướp cá với gừng và chút nước tương 10 phút.","Hấp cách thủy 10–12 phút đến khi chín.","Rắc hành lá, ăn kèm rau luộc."]},
-{n:"Ức gà áp chảo và salad rau",e:"🥗",t:"m",c:["gym","weight","dm","lipid","liver"],x:["ckd"],a:[],i:["150 g ức gà","Xà lách, cà chua, dưa leo","1 muỗng canh dầu ô liu","Nước cốt chanh, tiêu"],s:["Ướp ức gà với tiêu và rất ít muối, áp chảo mỗi mặt 5–6 phút.","Trộn rau với dầu ô liu và chanh.","Thái lát gà, đặt lên salad."]},
-{n:"Đậu hũ sốt cà chua",e:"🍅",t:"m",c:["ha","lipid","dm","liver","weight"],x:["ckd"],a:["soy"],i:["2 miếng đậu hũ","3 quả cà chua","Hành lá","1 muỗng cà phê dầu ăn"],s:["Cắt đậu hũ miếng vuông, áp chảo nhẹ.","Xào cà chua với dầu cho nhuyễn.","Cho đậu hũ vào, đun nhỏ lửa 5 phút, nêm nhạt."]},
-{n:"Súp lơ xanh xào tỏi và nấm",e:"🥦",t:"m",c:["ha","dm","lipid","weight","liver","gout"],x:["ckd","gerd"],a:[],i:["200 g súp lơ xanh","100 g nấm","2 tép tỏi","1 muỗng cà phê dầu ô liu"],s:["Chần súp lơ 1–2 phút.","Phi tỏi, cho nấm vào xào.","Thêm súp lơ, xào nhanh tay, nêm nhạt."]},
-{n:"Cơm gạo lứt và canh rau",e:"🍚",t:"m",c:["dm","lipid","liver","ha","gout"],x:["ckd"],a:[],i:["1 chén cơm gạo lứt","Rau muống hoặc cải luộc","Canh rau củ nấu nhạt"],s:["Ngâm gạo lứt 4–6 giờ rồi nấu như cơm thường.","Luộc rau, chấm nước mắm pha loãng.","Ăn rau trước, cơm sau, ăn chậm."]},
-{n:"Bò xào cải bó xôi",e:"🥩",t:"m",c:["anemia","gym","hl"],x:["gout","ckd","gerd"],a:[],i:["100 g thịt bò thăn thái mỏng","150 g cải bó xôi","2 tép tỏi","Dầu ăn, 1 quả cam ăn kèm"],s:["Ướp bò với tỏi, chút tiêu 10 phút.","Xào bò lửa lớn 1–2 phút, múc ra.","Xào cải đến khi vừa mềm, trộn bò vào. Ăn cùng cam để tăng hấp thu sắt."]},
-{n:"Gà hấp nấm và gừng",e:"🍄",t:"m",c:["gym","hl","gerd","anemia"],x:["ckd"],a:[],i:["150 g đùi gà bỏ da","100 g nấm hương, nấm rơm","Gừng lát, hành lá"],s:["Ướp gà với gừng và rất ít muối 15 phút.","Xếp nấm lên gà, hấp 20 phút.","Rắc hành lá, ăn kèm rau luộc."]}];
+const WORKER_URL = "https://nutrident-api-key.huy20774.workers.dev/";
 
-const $=s=>document.querySelector(s), sel={c:new Set(),a:new Set()};
-function chips(id,obj,k){const box=$(id);Object.entries(obj).forEach(([key,v])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed','false');b.textContent=(v.ic?v.ic+' ':'')+(v.l||v);
-b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);on?sel[k].add(key):sel[k].delete(key)};box.append(b)})}
-chips('#conds',COND,'c');chips('#alls',ALL,'a');
+const COND = {
+  normal: { l: "Bình thường", ic: "✨" },
+  ha: { l: "Huyết áp cao", ic: "🫀" },
+  hl: { l: "Huyết áp thấp", ic: "💧" },
+  dm: { l: "Tiểu đường típ 2", ic: "🩸" },
+  lipid: { l: "Mỡ máu cao", ic: "🧈" },
+  ckd: { l: "Bệnh thận mạn", ic: "🫘" },
+  gout: { l: "Gút", ic: "🦶" },
+  gerd: { l: "Đau dạ dày / trào ngược", ic: "🔥" },
+  liver: { l: "Gan nhiễm mỡ", ic: "🫁" },
+  anemia: { l: "Thiếu máu thiếu sắt", ic: "🩹" },
+  weight: { l: "Thừa cân, cần giảm cân", ic: "⚖️" },
+  gym: { l: "Tập thể dục, tăng cơ", ic: "🏋️" }
+};
 
-function dishHtml(d){return `<details class="dish"><summary><span class="em">${d.e}</span>${d.n}</summary><div class="body"><div><h4>Nguyên liệu (1 người)</h4><ul>${d.i.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h4>Cách làm</h4><ol>${d.s.map(x=>`<li>${x}</li>`).join('')}</ol></div></div></details>`}
-function pick(list,conds){return list.filter(d=>!d.a.some(x=>sel.a.has(x))&&!d.x.some(x=>conds.includes(x))).map(d=>({d,s:d.c.filter(x=>conds.includes(x)).length})).sort((a,b)=>b.s-a.s).map(o=>o.d)}
+const ALL = {
+  none: "Không dị ứng",
+  milk: "Sữa",
+  egg: "Trứng",
+  peanut: "Đậu phộng",
+  nut: "Hạt cây (óc chó, hạnh nhân...)",
+  soy: "Đậu nành",
+  gluten: "Gluten (lúa mì)",
+  fish: "Cá",
+  shell: "Tôm, cua, sò",
+  other: "Khác"
+};
 
-$('#go').onclick=()=>{
-const conds=[...sel.c], B=pick(D.filter(d=>d.t==='b'),conds), M=pick(D.filter(d=>d.t==='m'),conds);
-const names=conds.map(c=>COND[c].l), warns=[];
-if(sel.c.has('ckd'))warns.push("Bạn có bệnh thận mạn: lượng đạm, kali và phospho cần được bác sĩ hoặc chuyên gia dinh dưỡng quy định riêng. Hãy coi gợi ý dưới đây chỉ là tham khảo.");
-if($('#other').value.trim())warns.push("Bạn có ghi thêm thông tin về thuốc hoặc tiền sử bệnh. Hãy hỏi bác sĩ hoặc dược sĩ trước khi áp dụng, vì một số thuốc tương tác với thực phẩm.");
-if(sel.c.has('dm'))warns.push("Nếu bạn dùng insulin hoặc thuốc hạ đường huyết, đừng thay đổi lượng tinh bột lớn mà chưa hỏi bác sĩ.");
-const wHtml=warns.map(w=>`<div class="warn">⚠️ ${w}</div>`).join('');
-const head=`<p style="margin-bottom:14px;color:var(--mut)">${names.length?'Dành cho: <b>'+names.join(', ')+'</b>':'Thực đơn cân bằng cho người trưởng thành khỏe mạnh'}${sel.a.size?'. Đã loại món chứa: <b>'+[...sel.a].map(a=>ALL[a]).join(', ')+'</b>':''}.</p>`;
-if(!B.length&&!M.length){$('#p1').innerHTML=head+wHtml+`<div class="warn">Không còn món nào phù hợp với các lựa chọn của bạn. Hãy bỏ bớt một mục, hoặc hỏi chuyên gia dinh dưỡng để được thiết kế thực đơn riêng.</div>`;$('#p2').innerHTML='';}
-else{
-$('#p1').innerHTML=head+wHtml+(B.length?'<h3 style="margin:10px 0">Bữa sáng</h3>'+B.map(dishHtml).join(''):'')+(M.length?'<h3 style="margin:18px 0 10px">Bữa trưa và tối</h3>'+M.map(dishHtml).join(''):'');
-const days=["Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy","Chủ nhật"],g=(L,i)=>L.length?L[i%L.length].e+' '+L[i%L.length].n:'—';
-$('#p2').innerHTML=wHtml+`<div class="week"><table><thead><tr><th>Ngày</th><th>Sáng</th><th>Trưa</th><th>Tối</th></tr></thead><tbody>${days.map((d,i)=>`<tr><td><b>${d}</b></td><td>${g(B,i)}</td><td>${g(M,2*i)}</td><td>${g(M,2*i+1)}</td></tr>`).join('')}</tbody></table></div>
-<p style="margin:12px 0;color:var(--mut);font-size:.9rem">Mỗi ngày nên uống đủ nước, ăn thêm rau xanh và một phần trái cây phù hợp với bệnh lý của bạn. Số bữa phụ và khẩu phần cần điều chỉnh theo cân nặng và hoạt động.</p>`;}
-const keys=conds.length?conds:[];
-$('#p3').innerHTML=wHtml+(keys.length?keys.map(k=>`<div class="adv"><h4>${COND[k].ic} ${COND[k].l}</h4><ul>${ADV[k].map(x=>`<li>${x}</li>`).join('')}</ul><small>Nguồn: ${SRC[k]}</small></div>`).join(''):`<div class="adv"><h4>Ăn uống lành mạnh nói chung</h4><ul><li>Ăn nhiều rau và trái cây, ưu tiên ngũ cốc nguyên hạt, đạm nạc, cá, đậu.</li><li>Hạn chế muối (dưới 5 g/ngày), đường tự do và đồ ăn siêu chế biến.</li></ul><small>Nguồn: WHO</small></div>`)+`<div class="adv"><h4>Lời khuyên chung</h4><ul><li>Uống đủ nước, ngủ đủ giấc, vận động ít nhất 150 phút mỗi tuần mức vừa (WHO).</li><li>Khám sức khỏe định kỳ và hỏi bác sĩ trước khi thay đổi lớn về ăn uống.</li></ul><small>Nguồn: WHO</small></div>`;
-$('#out').hidden=false;$('#out').scrollIntoView({behavior:'smooth'});};
+const $ = s => document.querySelector(s);
+const sel = { c: new Set(["normal"]), a: new Set(["none"]) };
+let ingredients = [];
+let imageBase64 = "";
+let imageMimeType = "image/jpeg";
+let lastPlanData = null;
 
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==t.dataset.t)});
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}),{threshold:.12});
-document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+function setStatus(msg, isErr = false) {
+  const el = $("#statusMsg");
+  el.textContent = msg || "";
+  el.classList.toggle("err", Boolean(isErr));
+}
+
+function syncConditionChips() {
+  document.querySelectorAll("#conds .chip").forEach(b => {
+    b.setAttribute("aria-pressed", sel.c.has(b.dataset.key) ? "true" : "false");
+  });
+}
+
+function syncAllergyChips() {
+  document.querySelectorAll("#alls .chip").forEach(b => {
+    b.setAttribute("aria-pressed", sel.a.has(b.dataset.key) ? "true" : "false");
+  });
+  $("#otherAllergyBox").hidden = !sel.a.has("other");
+}
+
+function renderChips(id, obj, groupKey, onToggle) {
+  const box = $(id);
+  box.innerHTML = "";
+  Object.entries(obj).forEach(([key, v]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.dataset.key = key;
+    const label = typeof v === "string" ? v : ((v.ic ? v.ic + " " : "") + v.l);
+    b.textContent = label;
+    b.setAttribute("aria-pressed", sel[groupKey].has(key) ? "true" : "false");
+    b.onclick = () => onToggle(key);
+    box.append(b);
+  });
+}
+
+renderChips("#conds", COND, "c", key => {
+  if (key === "normal") {
+    sel.c.clear();
+    sel.c.add("normal");
+  } else {
+    sel.c.delete("normal");
+    if (sel.c.has(key)) {
+      sel.c.delete(key);
+      if (sel.c.size === 0) sel.c.add("normal");
+    } else {
+      sel.c.add(key);
+    }
+  }
+  syncConditionChips();
+});
+
+renderChips("#alls", ALL, "a", key => {
+  if (key === "none") {
+    sel.a.clear();
+    sel.a.add("none");
+  } else {
+    sel.a.delete("none");
+    if (sel.a.has(key)) {
+      sel.a.delete(key);
+      if (sel.a.size === 0) sel.a.add("none");
+    } else {
+      sel.a.add(key);
+    }
+  }
+  syncAllergyChips();
+});
+
+function renderIngredients() {
+  const html = ingredients.length
+    ? ingredients.map((item, idx) => `
+      <span class="ing-item">
+        <input type="text" value="${escapeAttr(item)}" data-idx="${idx}" aria-label="Tên nguyên liệu ${idx + 1}">
+        <button type="button" class="ing-del" data-del="${idx}" aria-label="Xóa nguyên liệu">×</button>
+      </span>
+    `).join("")
+    : `<span style="font-size:.86rem;color:var(--mut)">Chưa có nguyên liệu nào được thêm. Bạn có thể chụp ảnh hoặc tự nhập bên dưới.</span>`;
+
+  $("#ingList").innerHTML = html;
+  $("#ingListManual").innerHTML = html;
+
+  document.querySelectorAll(".ing-item input").forEach(inp => {
+    inp.onchange = () => {
+      const i = Number(inp.dataset.idx);
+      const val = inp.value.trim();
+      if (val) {
+        ingredients[i] = val;
+      } else {
+        ingredients.splice(i, 1);
+      }
+      renderIngredients();
+    };
+  });
+
+  document.querySelectorAll(".ing-del").forEach(btn => {
+    btn.onclick = () => {
+      ingredients.splice(Number(btn.dataset.del), 1);
+      renderIngredients();
+    };
+  });
+}
+
+function addIngredientText(raw) {
+  const parts = String(raw || "")
+    .split(/[,;
+]+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+  if (!parts.length) return;
+  for (const p of parts) {
+    if (!ingredients.some(x => x.toLowerCase() === p.toLowerCase())) {
+      ingredients.push(p);
+    }
+  }
+  renderIngredients();
+}
+
+$("#btnAddIng").onclick = () => {
+  addIngredientText($("#newIngInput").value);
+  $("#newIngInput").value = "";
+};
+$("#btnAddIngManual").onclick = () => {
+  addIngredientText($("#newIngInputManual").value);
+  $("#newIngInputManual").value = "";
+};
+$("#newIngInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); $("#btnAddIng").click(); }
+});
+$("#newIngInputManual").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); $("#btnAddIngManual").click(); }
+});
+
+function escapeAttr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Không đọc được file ảnh."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Định dạng ảnh không hợp lệ."));
+      img.onload = () => {
+        const maxW = 1024;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxW) {
+          h = Math.round((h * maxW) / w);
+          w = maxW;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+        const base64 = dataUrl.split(",")[1] || "";
+        resolve({ base64, mimeType: "image/jpeg", previewUrl: dataUrl });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleSelectedPhotoFile(file) {
+  if (!file) return;
+  try {
+    setStatus("Đang xử lý ảnh...");
+    const res = await compressImageFile(file);
+    imageBase64 = res.base64;
+    imageMimeType = res.mimeType;
+    $("#photoPreview").src = res.previewUrl;
+    $("#previewWrap").hidden = false;
+    $("#btnClearPhoto").hidden = false;
+    $("#btnScanPhoto").disabled = false;
+    setStatus("Ảnh đã sẵn sàng. Bấm 'Nhận diện thực phẩm bằng AI' để quét nguyên liệu.");
+  } catch (err) {
+    setStatus(err.message || "Lỗi xử lý ảnh.", true);
+  }
+}
+
+$("#btnTakePhoto").onclick = () => $("#cameraInput").click();
+$("#btnPickGallery").onclick = () => $("#galleryInput").click();
+$("#cameraInput").onchange = async e => { await handleSelectedPhotoFile(e.target.files?.[0]); };
+$("#galleryInput").onchange = async e => { await handleSelectedPhotoFile(e.target.files?.[0]); };
+
+$("#btnClearPhoto").onclick = () => {
+  imageBase64 = "";
+  $("#cameraInput").value = "";
+  $("#galleryInput").value = "";
+  $("#photoPreview").src = "";
+  $("#previewWrap").hidden = true;
+  $("#btnClearPhoto").hidden = true;
+  $("#btnScanPhoto").disabled = true;
+  setStatus("");
+};
+
+async function callWorkerGemini(model, contents, generationConfig = null) {
+  const body = { model, contents };
+  if (generationConfig) body.generationConfig = generationConfig;
+
+  const res = await fetch(WORKER_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+
+  const rawText = await res.text();
+  let json;
+  try {
+    json = JSON.parse(rawText);
+  } catch {
+    throw new Error("Phản hồi từ máy chủ không phải JSON hợp lệ.");
+  }
+
+  if (!res.ok) {
+    throw new Error(json?.error?.message || `Lỗi gọi API (${res.status}).`);
+  }
+
+  const parts = json?.candidates?.[0]?.content?.parts || [];
+  const text = parts.map(p => p.text || "").join("").trim();
+  if (!text) {
+    throw new Error("AI không trả về nội dung văn bản.");
+  }
+  return text;
+}
+
+function parseJsonFromModel(text) {
+  const cleaned = text
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    const match = cleaned.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+    if (match) return JSON.parse(match[0]);
+    throw new Error("Không thể đọc dữ liệu JSON từ phản hồi của AI.");
+  }
+}
+
+$("#btnScanPhoto").onclick = async () => {
+  if (!imageBase64) {
+    setStatus("Vui lòng chọn hoặc chụp ảnh thực phẩm trước.", true);
+    return;
+  }
+  const btn = $("#btnScanPhoto");
+  btn.disabled = true;
+  setStatus("Đang gửi ảnh tới AI để nhận diện thực phẩm...");
+  try {
+    const model = $("#visionModel").value;
+    const text = await callWorkerGemini(
+      model,
+      [
+        {
+          inline_data: {
+            mime_type: imageMimeType,
+            data: imageBase64
+          }
+        },
+        {
+          text: "Hãy liệt kê các thực phẩm, nguyên liệu nấu ăn hoặc món ăn có thể nhìn thấy trong ảnh bằng tiếng Việt ngắn gọn (ví dụ: thịt heo nạc, cải xanh, cà chua, trứng gà). Chỉ trả về một mảng JSON gồm các chuỗi tên thực phẩm, không thêm giải thích hay markdown."
+        }
+      ],
+      {
+        responseMimeType: "application/json",
+        temperature: 0.2
+      }
+    );
+
+    const parsed = parseJsonFromModel(text);
+    const list = Array.isArray(parsed) ? parsed : (parsed.ingredients || parsed.items || []);
+    if (!Array.isArray(list) || !list.length) {
+      throw new Error("AI chưa nhận diện được nguyên liệu rõ ràng trong ảnh. Bạn có thể tự nhập thêm.");
+    }
+    addIngredientText(list.join(", "));
+    $("#previewWrap").hidden = false;
+    setStatus(`Đã nhận diện ${list.length} mục từ ảnh. Bạn có thể sửa tên hoặc xóa bớt trước khi gợi ý món.`);
+  } catch (err) {
+    setStatus(err.message || "Lỗi nhận diện ảnh.", true);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+function getAllergyList() {
+  if (sel.a.has("none")) return [];
+  const items = [];
+  sel.a.forEach(k => {
+    if (k !== "other" && ALL[k]) items.push(ALL[k]);
+  });
+  if (sel.a.has("other")) {
+    const custom = $("#otherAllergyInput").value
+      .split(/[,;
+]+/)
+      .map(s => s.trim())
+      .filter(Boolean);
+    items.push(...custom);
+  }
+  return items;
+}
+
+function getConditionLabels() {
+  const arr = [...sel.c].filter(k => k !== "normal");
+  return arr.map(k => COND[k]?.l || k);
+}
+
+function buildMedicalWarnings(condKeys, otherNote) {
+  const warns = [];
+  if (condKeys.includes("ckd")) {
+    warns.push("Bạn có bệnh thận mạn: lượng đạm, kali và phospho cần được bác sĩ hoặc chuyên gia dinh dưỡng quy định riêng. Hãy coi gợi ý dưới đây chỉ là tham khảo.");
+  }
+  if (condKeys.includes("dm")) {
+    warns.push("Nếu bạn dùng insulin hoặc thuốc hạ đường huyết, đừng thay đổi lượng tinh bột lớn mà chưa hỏi bác sĩ.");
+  }
+  if (otherNote.trim()) {
+    warns.push("Bạn có ghi thêm thông tin về thuốc hoặc tiền sử bệnh. Hãy hỏi bác sĩ hoặc dược sĩ trước khi áp dụng, vì một số thuốc tương tác với thực phẩm.");
+  }
+  return warns;
+}
+
+function renderPlan(data, condKeys, condLabels, allergies, otherNote) {
+  lastPlanData = data;
+  const warns = buildMedicalWarnings(condKeys, otherNote);
+  const wHtml = warns.map(w => `<div class="warn">⚠️ ${escapeHtml(w)}</div>`).join("");
+
+  const hasWeight = condKeys.includes("weight");
+  const hasGym = condKeys.includes("gym");
+  let kcalHtml = "";
+  if (data.kcalGuidance || hasWeight || hasGym) {
+    const title = data.kcalGuidance?.targetSummary || (
+      hasGym && hasWeight
+        ? "Ước lượng năng lượng cho mục tiêu giảm mỡ & giữ cơ"
+        : hasGym
+          ? "Ước lượng năng lượng cho mục tiêu tập luyện / tăng cơ"
+          : hasWeight
+            ? "Ước lượng năng lượng cho mục tiêu kiểm soát cân nặng"
+            : "Ước lượng năng lượng khẩu phần"
+    );
+    const detail = data.kcalGuidance?.note || "Khẩu phần kcal được ước lượng theo từng món và thực đơn 7 ngày; cần điều chỉnh thêm theo cân nặng, chiều cao và mức vận động thực tế.";
+    kcalHtml = `<div class="kcal-banner"><strong>🔥 ${escapeHtml(title)}</strong><p>${escapeHtml(detail)}</p></div>`;
+  }
+
+  const head = `<p style="margin-bottom:14px;color:var(--mut)">${
+    condLabels.length
+      ? "Dành cho: <b>" + escapeHtml(condLabels.join(", ")) + "</b>"
+      : "Thực đơn cân bằng cho tình trạng <b>Bình thường</b>"
+  }${
+    allergies.length
+      ? ". Đã yêu cầu loại trừ: <b>" + escapeHtml(allergies.join(", ")) + "</b>"
+      : ""
+  }${
+    ingredients.length
+      ? ". Nguyên liệu đang có: <b>" + escapeHtml(ingredients.join(", ")) + "</b>"
+      : ""
+  }.</p>`;
+
+  const renderDishCard = (d, groupPrefix, idx) => {
+    const recipes = Array.isArray(d.recipes) && d.recipes.length
+      ? d.recipes
+      : [{
+          label: "Cách nấu chuẩn",
+          kcal: d.kcal || "—",
+          ingredients: d.ingredients || [],
+          steps: d.steps || [],
+          note: d.note || ""
+        }];
+
+    const rId = `${groupPrefix}-${idx}`;
+    const first = recipes[0];
+    const buttonsHtml = recipes.length > 1
+      ? `<div class="recipe-bar"><span>Chọn cách nấu:</span>${
+          recipes.map((r, rIdx) => `<button type="button" class="r-btn" data-dish="${rId}" data-ridx="${rIdx}" aria-pressed="${rIdx === 0 ? "true" : "false"}">${escapeHtml(r.label || "Cách " + (rIdx + 1))}</button>`).join("")
+        }</div>`
+      : "";
+
+    const kcalText = first.kcal ? `${escapeHtml(String(first.kcal))} kcal` : "";
+
+    return `
+      <details class="dish" open>
+        <summary>
+          <span class="em">${escapeHtml(d.emoji || "🍽️")}</span>
+          <span>${escapeHtml(d.name || "Món ăn")}</span>
+          ${kcalText ? `<span class="kcal-pill" id="kcal-${rId}">${kcalText}</span>` : ""}
+        </summary>
+        <div class="body">
+          ${buttonsHtml}
+          <div class="dish-cols" id="content-${rId}">
+            <div>
+              <h4>Nguyên liệu (1 khẩu phần)</h4>
+              <ul>${(first.ingredients || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+            </div>
+            <div>
+              <h4>Cách làm</h4>
+              <ol>${(first.steps || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ol>
+            </div>
+          </div>
+          ${first.note ? `<div class="note-cook" id="note-${rId}">💡 ${escapeHtml(first.note)}</div>` : `<div class="note-cook" id="note-${rId}" hidden></div>`}
+        </div>
+      </details>
+    `;
+  };
+
+  const breakfast = Array.isArray(data.breakfast) ? data.breakfast : [];
+  const meals = Array.isArray(data.meals) ? data.meals : [];
+
+  if (!breakfast.length && !meals.length) {
+    $("#p1").innerHTML = head + wHtml + `<div class="warn">AI chưa trả về danh sách món phù hợp. Vui lòng thử bấm tạo lại hoặc nới lỏng điều kiện lọc.</div>`;
+    $("#p2").innerHTML = "";
+  } else {
+    $("#p1").innerHTML = head + wHtml + kcalHtml +
+      (breakfast.length ? `<h3 style="margin:10px 0">Bữa sáng</h3>` + breakfast.map((d, i) => renderDishCard(d, "b", i)).join("") : "") +
+      (meals.length ? `<h3 style="margin:18px 0 10px">Bữa trưa và tối</h3>` + meals.map((d, i) => renderDishCard(d, "m", i)).join("") : "");
+
+    const weekPlan = Array.isArray(data.weekPlan) ? data.weekPlan : [];
+    const defaultDays = ["Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy", "Chủ nhật"];
+    const rows = defaultDays.map((dayName, idx) => {
+      const row = weekPlan[idx] || {};
+      return `
+        <tr>
+          <td><b>${escapeHtml(row.day || dayName)}</b></td>
+          <td>${escapeHtml(row.morning || (breakfast[idx % breakfast.length]?.name || "—"))}</td>
+          <td>${escapeHtml(row.lunch || (meals[(2 * idx) % meals.length]?.name || "—"))}</td>
+          <td>${escapeHtml(row.dinner || (meals[(2 * idx + 1) % meals.length]?.name || "—"))}</td>
+          <td>${escapeHtml(row.totalKcal || "—")}</td>
+        </tr>
+      `;
+    }).join("");
+
+    $("#p2").innerHTML = wHtml + kcalHtml + `
+      <div class="week">
+        <table>
+          <thead>
+            <tr><th>Ngày</th><th>Sáng</th><th>Trưa</th><th>Tối</th><th>Ước tính / ngày</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <p style="margin:12px 0;color:var(--mut);font-size:.9rem">Mỗi ngày nên uống đủ nước, ăn thêm rau xanh và trái cây phù hợp. Khẩu phần và kcal cần điều chỉnh theo cân nặng, mức độ vận động và tư vấn y tế.</p>
+    `;
+
+    // Bind recipe switcher buttons
+    const allDishes = {
+      ...Object.fromEntries(breakfast.map((d, i) => [`b-${i}`, d])),
+      ...Object.fromEntries(meals.map((d, i) => [`m-${i}`, d]))
+    };
+
+    document.querySelectorAll(".r-btn").forEach(btn => {
+      btn.onclick = () => {
+        const dishKey = btn.dataset.dish;
+        const rIdx = Number(btn.dataset.ridx);
+        const dishObj = allDishes[dishKey];
+        const recipes = Array.isArray(dishObj?.recipes) ? dishObj.recipes : [];
+        const chosen = recipes[rIdx];
+        if (!chosen) return;
+
+        document.querySelectorAll(`.r-btn[data-dish="${dishKey}"]`).forEach(b => {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+
+        const kcalBadge = $(`#kcal-${dishKey}`);
+        if (kcalBadge && chosen.kcal) {
+          kcalBadge.textContent = `${chosen.kcal} kcal`;
+        }
+
+        const contentBox = $(`#content-${dishKey}`);
+        if (contentBox) {
+          contentBox.innerHTML = `
+            <div>
+              <h4>Nguyên liệu (1 khẩu phần)</h4>
+              <ul>${(chosen.ingredients || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+            </div>
+            <div>
+              <h4>Cách làm</h4>
+              <ol>${(chosen.steps || []).map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ol>
+            </div>
+          `;
+        }
+
+        const noteBox = $(`#note-${dishKey}`);
+        if (noteBox) {
+          if (chosen.note) {
+            noteBox.hidden = false;
+            noteBox.textContent = `💡 ${chosen.note}`;
+          } else {
+            noteBox.hidden = true;
+          }
+        }
+      };
+    });
+  }
+
+  const adviceList = Array.isArray(data.advice) && data.advice.length
+    ? data.advice
+    : [{
+        title: "Ăn uống cân bằng và an toàn",
+        points: [
+          "Ưu tiên thực phẩm tươi sống, chế biến giảm muối, giảm đường và hạn chế chiên ngập dầu.",
+          "Uống đủ nước, vận động đều đặn và tham khảo ý kiến bác sĩ nếu đang điều trị bệnh hoặc dùng thuốc."
+        ],
+        source: "WHO; Viện Dinh dưỡng Quốc gia"
+      }];
+
+  $("#p3").innerHTML = wHtml + adviceList.map(adv => `
+    <div class="adv">
+      <h4>${escapeHtml(adv.title || "Lời khuyên dinh dưỡng")}</h4>
+      <ul>${(adv.points || []).map(p => `<li>${escapeHtml(p)}</li>`).join("")}</ul>
+      <small>Nguồn: ${escapeHtml(adv.source || "Khuyến cáo dinh dưỡng tham khảo")}</small>
+    </div>
+  `).join("");
+
+  $("#out").hidden = false;
+  $("#out").scrollIntoView({ behavior: "smooth" });
+}
+
+$("#go").onclick = async () => {
+  const btn = $("#go");
+  btn.disabled = true;
+  const condKeys = [...sel.c];
+  const condLabels = getConditionLabels();
+  const allergies = getAllergyList();
+  const otherNote = $("#other").value.trim();
+  const model = $("#mealModel").value;
+
+  setStatus("Đang để AI chọn món ăn, cách nấu, tính kcal và lập thực đơn 7 ngày...");
+
+  try {
+    const prompt = `
+Bạn là trợ lý dinh dưỡng hỗ trợ tư vấn món ăn Việt Nam phổ biến, dễ nấu tại nhà.
+Hãy tạo thực đơn và hướng dẫn nấu ăn dựa trên các thông tin sau:
+- Tình trạng sức khỏe / mục tiêu: ${condLabels.length ? condLabels.join(", ") : "Bình thường (người trưởng thành khỏe mạnh)"}
+- Dị ứng cần loại trừ tuyệt đối: ${allergies.length ? allergies.join(", ") : "Không có"}
+- Nguyên liệu hiện có (ưu tiên tận dụng nếu phù hợp, có thể thêm nguyên liệu phổ biến khác): ${ingredients.length ? ingredients.join(", ") : "Chưa chỉ định, tự chọn nguyên liệu phổ biến"}
+- Thông tin khác (thuốc, tiền sử): ${otherNote || "Không có"}
+
+Yêu cầu bắt buộc:
+1. Tuyệt đối không đưa thực phẩm gây dị ứng vào món ăn hoặc thực đơn.
+2. Mỗi món ăn cung cấp 1 đến 2 cách chế biến (recipes) khác nhau khi có thể (ví dụ luộc/hấp ít dầu hoặc áp chảo/xào nhẹ), kèm ước lượng kcal/khẩu phần (dạng số hoặc khoảng số như "280 - 320"), danh sách nguyên liệu (ingredients), các bước làm rõ ràng (steps) và lưu ý ngắn (note).
+3. Cung cấp thực đơn 7 ngày (weekPlan) từ Thứ hai đến Chủ nhật với bữa Sáng, Trưa, Tối và tổng kcal ước tính mỗi ngày (totalKcal).
+4. Cung cấp lời khuyên dinh dưỡng (advice) theo tình trạng sức khỏe đã chọn và ghi rõ nguồn tham khảo (WHO, AHA, ADA, ACR, KDIGO, AASLD, ISSN, Viện Dinh dưỡng Quốc gia).
+5. Trả về DUY NHẤT một đối tượng JSON hợp lệ theo cấu trúc:
+{
+  "kcalGuidance": { "targetSummary": "...", "note": "..." },
+  "breakfast": [
+    {
+      "name": "...",
+      "emoji": "🥣",
+      "recipes": [
+        { "label": "Cách 1", "kcal": "310", "ingredients": ["..."], "steps": ["..."], "note": "..." }
+      ]
+    }
+  ],
+  "meals": [
+    {
+      "name": "...",
+      "emoji": "🍲",
+      "recipes": [
+        { "label": "Cách 1", "kcal": "420", "ingredients": ["..."], "steps": ["..."], "note": "..." }
+      ]
+    }
+  ],
+  "weekPlan": [
+    { "day": "Thứ hai", "morning": "...", "lunch": "...", "dinner": "...", "totalKcal": "~1.650 kcal" }
+  ],
+  "advice": [
+    { "title": "...", "points": ["..."], "source": "..." }
+  ]
+}
+`.trim();
+
+    const text = await callWorkerGemini(
+      model,
+      [{ text: prompt }],
+      {
+        responseMimeType: "application/json",
+        temperature: 0.5
+      }
+    );
+
+    const parsed = parseJsonFromModel(text);
+    renderPlan(parsed, condKeys, condLabels, allergies, otherNote);
+    setStatus("Đã tạo thực đơn AI thành công.");
+  } catch (err) {
+    setStatus(err.message || "Không thể tạo thực đơn từ AI lúc này.", true);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+// 3 thẻ gợi ý nhanh trên Hero: bấm chọn và gọi AI ngay
+document.querySelectorAll(".stack .glass[data-preset]").forEach(card => {
+  card.onclick = () => {
+    const preset = card.dataset.preset;
+    sel.c.clear();
+    sel.a.clear();
+
+    if (preset === "ha") {
+      sel.c.add("ha");
+      sel.a.add("none");
+    } else if (preset === "dm") {
+      sel.c.add("dm");
+      sel.a.add("none");
+    } else if (preset === "allergy_seafood") {
+      sel.c.add("normal");
+      sel.a.add("fish");
+      sel.a.add("shell");
+    }
+
+    syncConditionChips();
+    syncAllergyChips();
+    $("#thu").scrollIntoView({ behavior: "smooth" });
+    $("#go").click();
+  };
+});
+
+document.querySelectorAll(".tab").forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
+    document.querySelectorAll(".pane").forEach(p => { p.hidden = p.id !== t.dataset.t; });
+  };
+});
+
+const io = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add("on");
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll(".rv").forEach(el => io.observe(el));
+
+renderIngredients();
 </script>
 </body>
 </html>
