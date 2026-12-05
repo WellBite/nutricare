@@ -1660,6 +1660,7 @@ let photos = []; // Array of { id, dataUrl, base64, mimeType }
 let lastPlanData = null;
 let lastPlanContext = null;
 let activeModalRecipe = null;
+const recipeCache = new Map();
 
 function setStatus(msg, isErr = false) {
   const el = $("#statusMsg");
@@ -2477,7 +2478,59 @@ function exportWeekPlanImage(rowsData, noteText) {
   downloadCanvasPng(canvas, "nutricare-thuc-don-7-ngay.png");
 }
 
-function openRecipeModal(dishObj) {
+/* Lấy công thức riêng cho từng món khi người dùng bấm chọn món trong thực đơn 7 ngày */
+async function fetchSingleDishRecipe(dishName, dayLabel) {
+  const ctx = lastPlanContext || { condLabels: [], allergies: [], otherNote: "" };
+  const cacheKey = `${dishName}__${ctx.condLabels.join(",")}__${ctx.allergies.join(",")}`;
+  if (recipeCache.has(cacheKey)) {
+    return recipeCache.get(cacheKey);
+  }
+
+  const miniPrompt = `
+Viết công thức ngắn gọn cho món "${dishName}" (${dayLabel || "bữa ăn"}).
+Tình trạng/mục tiêu: ${ctx.condLabels.length ? ctx.condLabels.join(", ") : "Bình thường"}.
+Tuyệt đối không dùng nguyên liệu dị ứng: ${ctx.allergies.length ? ctx.allergies.join(", ") : "Không có"}.
+Ghi chú: ${ctx.otherNote || "Không có"}.
+
+Chỉ trả về JSON:
+{
+  "kcal": "350",
+  "ingredients": ["..."],
+  "steps": ["..."],
+  "note": "..."
+}
+`.trim();
+
+  const text = await callWorkerGemini(
+    ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"],
+    [{ text: miniPrompt }],
+    { responseMimeType: "application/json", temperature: 0.3 }
+  );
+  const parsed = parseJsonFromModel(text);
+  recipeCache.set(cacheKey, parsed);
+  return parsed;
+}
+
+function renderRecipeModalContent(dishObj, recipeObj) {
+  const r = recipeObj || {};
+  $("#modalRecipeMeta").textContent = [
+    dishObj.dayLabel ? `Ngày: ${dishObj.dayLabel}` : "",
+    r.kcal ? `Ước tính: ~${r.kcal} kcal` : ""
+  ].filter(Boolean).join(" • ");
+
+  const ings = Array.isArray(r.ingredients) && r.ingredients.length ? r.ingredients : [];
+  const steps = Array.isArray(r.steps) && r.steps.length ? r.steps : [];
+
+  $("#modalRecipeBody").innerHTML = `
+    <h4>Nguyên liệu (1 khẩu phần)</h4>
+    <ul>${ings.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
+    <h4>Cách làm</h4>
+    <ol>${steps.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ol>
+    ${r.note ? `<div class="note-cook" style="margin-top:12px">💡 ${escapeHtml(r.note)}</div>` : ""}
+  `;
+}
+
+async function openRecipeModal(dishObj) {
   activeModalRecipe = dishObj;
   const r = (Array.isArray(dishObj.recipes) && dishObj.recipes[0]) || {
     label: "Cách nấu chuẩn",
@@ -2488,32 +2541,47 @@ function openRecipeModal(dishObj) {
   };
 
   $("#modalRecipeTitle").textContent = `${dishObj.emoji || "🍲"} ${dishObj.name || "Công thức món ăn"}`;
-  $("#modalRecipeMeta").textContent = [
-    dishObj.dayLabel ? `Ngày: ${dishObj.dayLabel}` : "",
-    r.kcal ? `Ước tính: ~${r.kcal} kcal` : ""
-  ].filter(Boolean).join(" • ");
-
-  const ings = Array.isArray(r.ingredients) && r.ingredients.length
-    ? r.ingredients
-    : (ingredients.length ? ingredients : ["Nguyên liệu theo khẩu phần gia đình"]);
-  const steps = Array.isArray(r.steps) && r.steps.length
-    ? r.steps
-    : ["Sơ chế sạch nguyên liệu, thái miếng vừa ăn.", "Chế biến chín đều, nêm gia vị vừa khẩu vị và trình bày ra đĩa."];
-
-  $("#modalRecipeBody").innerHTML = `
-    <h4>Nguyên liệu (1 khẩu phần)</h4>
-    <ul>${ings.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ul>
-    <h4>Cách làm</h4>
-    <ol>${steps.map((x) => `<li>${escapeHtml(x)}</li>`).join("")}</ol>
-    ${r.note ? `<div class="note-cook" style="margin-top:12px">💡 ${escapeHtml(r.note)}</div>` : ""}
-  `;
-
+  $("#modalRecipeMeta").textContent = dishObj.dayLabel ? `Ngày: ${dishObj.dayLabel}` : "";
   $("#recipeModal").classList.add("open");
+
+  const hasRecipeDetails = Array.isArray(r.ingredients) && r.ingredients.length > 0 && Array.isArray(r.steps) && r.steps.length > 0;
+  if (hasRecipeDetails) {
+    renderRecipeModalContent(dishObj, r);
+    return;
+  }
+
+  $("#modalRecipeBody").innerHTML = `<p style="color:var(--mut);padding:12px 0">Đang lấy công thức cho món <b>${escapeHtml(dishObj.name)}</b>...</p>`;
+  try {
+    const fetched = await fetchSingleDishRecipe(dishObj.name, dishObj.dayLabel);
+    if (activeModalRecipe !== dishObj) return;
+    const updatedRecipe = {
+      label: r.label || "Cách nấu gợi ý",
+      kcal: fetched.kcal || r.kcal || "",
+      ingredients: Array.isArray(fetched.ingredients) && fetched.ingredients.length
+        ? fetched.ingredients
+        : ["Nguyên liệu theo món ăn"],
+      steps: Array.isArray(fetched.steps) && fetched.steps.length
+        ? fetched.steps
+        : ["Sơ chế sạch nguyên liệu và chế biến chín đều."],
+      note: fetched.note || r.note || ""
+    };
+    dishObj.recipes = [updatedRecipe];
+    renderRecipeModalContent(dishObj, updatedRecipe);
+  } catch (err) {
+    if (activeModalRecipe !== dishObj) return;
+    $("#modalRecipeBody").innerHTML = `<div class="warn" style="margin:8px 0">⚠️ ${escapeHtml(err.message || "Không tải được công thức món này, bạn thử bấm lại nhé.")}</div>`;
+  }
 }
 
-$("#btnCloseRecipeModal").onclick = () => $("#recipeModal").classList.remove("open");
+$("#btnCloseRecipeModal").onclick = () => {
+  activeModalRecipe = null;
+  $("#recipeModal").classList.remove("open");
+};
 $("#recipeModal").onclick = (e) => {
-  if (e.target === $("#recipeModal")) $("#recipeModal").classList.remove("open");
+  if (e.target === $("#recipeModal")) {
+    activeModalRecipe = null;
+    $("#recipeModal").classList.remove("open");
+  }
 };
 $("#btnSaveModalRecipeImg").onclick = () => {
   if (activeModalRecipe) {
@@ -2698,27 +2766,27 @@ function renderPlan(data, condKeys, condLabels, allergies, otherNote) {
           recipes: [{
             label: "Cách nấu gợi ý",
             kcal: mealVal.kcal || fallbackDish?.recipes?.[0]?.kcal || "",
-            ingredients: Array.isArray(mealVal.ingredients) && mealVal.ingredients.length
-              ? mealVal.ingredients
-              : (fallbackDish?.recipes?.[0]?.ingredients || ingredients),
-            steps: Array.isArray(mealVal.steps) && mealVal.steps.length
-              ? mealVal.steps
-              : (fallbackDish?.recipes?.[0]?.steps || ["Sơ chế sạch nguyên liệu và nấu chín vừa ăn."]),
-            note: mealVal.note || fallbackDish?.recipes?.[0]?.note || ""
+            ingredients: Array.isArray(mealVal.ingredients) ? mealVal.ingredients : [],
+            steps: Array.isArray(mealVal.steps) ? mealVal.steps : [],
+            note: mealVal.note || ""
           }]
         };
       }
+
       const nameStr = String(mealVal || fallbackDish?.name || "—");
-      const matched = [...breakfast, ...meals].find((d) => d.name && nameStr.toLowerCase().includes(d.name.toLowerCase()));
+      const matched = [...breakfast, ...meals].find(
+        (d) => d.name && nameStr.toLowerCase().includes(d.name.toLowerCase())
+      );
+
       return {
         name: nameStr,
         emoji: matched?.emoji || fallbackDish?.emoji || "🍽️",
         dayLabel,
-        recipes: matched?.recipes || [{
-          label: "Cách nấu gợi ý",
-          kcal: matched?.kcal || "",
-          ingredients: ingredients.length ? ingredients : ["Nguyên liệu theo món ăn"],
-          steps: ["Sơ chế nguyên liệu tươi sạch.", "Chế biến chín đều theo khẩu vị phù hợp tình trạng sức khỏe."],
+        recipes: matched?.recipes ? [...matched.recipes] : [{
+          label: "Công thức món ăn",
+          kcal: "",
+          ingredients: [],
+          steps: [],
           note: ""
         }]
       };
@@ -2773,7 +2841,7 @@ function renderPlan(data, condKeys, condLabels, allergies, otherNote) {
 
     $("#p2").innerHTML = wHtml + kcalHtml + fewIngredientsBannerHtml + `
       <div class="pane-toolbar">
-        <span style="font-size:0.9rem;color:var(--g9);font-weight:600">Nhấn vào tên bất kỳ món ăn nào trong bảng để xem công thức chi tiết</span>
+        <span style="font-size:0.9rem;color:var(--g9);font-weight:600">Nhấn vào tên bất kỳ món ăn nào trong bảng để tải và xem công thức món đó</span>
         <div class="pane-toolbar-actions">
           <button type="button" class="btn p sm" id="btnSaveWeekMenuImg">🖼️ Lưu ảnh menu 1 tuần</button>
         </div>
@@ -2903,58 +2971,27 @@ $("#go").onclick = async () => {
 
   try {
     const prompt = `
-Bạn là trợ lý dinh dưỡng hỗ trợ tư vấn món ăn Việt Nam phổ biến, dễ nấu tại nhà.
-Hãy kiểm tra và tạo thực đơn dựa trên các thông tin sau:
-- Tình trạng sức khỏe / mục tiêu: ${condLabels.length ? condLabels.join(", ") : "Bình thường (người trưởng thành khỏe mạnh)"}
-- Dị ứng cần loại trừ tuyệt đối: ${allergies.length ? allergies.join(", ") : "Không có"}
-- Nguyên liệu hiện có: ${ingredients.length ? ingredients.join(", ") : "Chưa chỉ định, tự chọn nguyên liệu phổ biến"}
-- Thông tin khác (thuốc, tiền sử): ${otherNote || "Không có"}
+Trợ lý dinh dưỡng món Việt. Dựa trên:
+- Tình trạng/mục tiêu: ${condLabels.length ? condLabels.join(", ") : "Bình thường"}
+- Dị ứng (loại trừ tuyệt đối): ${allergies.length ? allergies.join(", ") : "Không có"}
+- Nguyên liệu hiện có: ${ingredients.length ? ingredients.join(", ") : "Tự chọn phổ biến"}
+- Ghi chú khác: ${otherNote || "Không có"}
 
-QUY TẮC KIỂM SOÁT BẮT BUỘC (kiểm tra trước khi sinh thực đơn):
-A. Nếu người dùng có bệnh lý nghiêm trọng hoặc tình huống y khoa cần bác sĩ theo dõi chặt chẽ (như bệnh thận mạn, chạy thận, ung thư đang điều trị, suy tim/suy gan nặng, phụ nữ mang thai có bệnh lý, tiểu đường biến chứng/dùng insulin liều cao, hoặc tiền sử sốc phản vệ nặng), hãy đặt "blockedType": "severe" và để trống các mảng thực đơn.
-B. Nếu trong danh sách "Nguyên liệu hiện có" có bất kỳ nguyên liệu nào trùng hoặc thuộc nhóm thực phẩm trong "Dị ứng cần loại trừ tuyệt đối", hãy đặt "blockedType": "allergy_conflict" và để trống các mảng thực đơn.
-C. Nếu danh sách nguyên liệu hiện có chứa thứ không ăn được, vô nghĩa, điền đại, chất độc hại hoặc thực phẩm không lành mạnh/hư hỏng, hãy đặt "blockedType": "invalid_food" và để trống các mảng thực đơn.
-D. Nếu người dùng có nhập nguyên liệu nhưng quá ít hoặc chỉ toàn gia vị lẻ tẻ không đủ cấu thành bữa ăn đầy đủ dinh dưỡng mà không bịa thêm quá nhiều nguyên liệu ngoài danh sách, hãy đặt "blockedType": "few_ingredients" và để trống các mảng thực đơn.
-E. Nếu mọi thông tin đều an toàn và hợp lệ, đặt "blockedType": null và tạo thực đơn đầy đủ:
-1. Tuyệt đối không đưa thực phẩm gây dị ứng vào món ăn hoặc thực đơn.
-2. Mỗi món ăn cung cấp 1 đến 2 cách chế biến (recipes) khác nhau khi có thể (ví dụ luộc/hấp ít dầu hoặc áp chảo/xào nhẹ), kèm ước lượng kcal/khẩu phần (dạng số hoặc khoảng số như "280 - 320"), danh sách nguyên liệu (ingredients), các bước làm rõ ràng (steps) và lưu ý ngắn (note).
-3. Cung cấp thực đơn 7 ngày (weekPlan) từ Thứ hai đến Chủ nhật với bữa Sáng (morning), Trưa (lunch), Tối (dinner) và tổng kcal ước tính mỗi ngày (totalKcal). Trong weekPlan, mỗi bữa trả về object gồm { "name": "...", "kcal": "...", "ingredients": ["..."], "steps": ["..."], "note": "..." }.
-4. Cung cấp lời khuyên dinh dưỡng (advice) theo tình trạng sức khỏe đã chọn và ghi rõ nguồn tham khảo (WHO, AHA, ADA, ACR, KDIGO, AASLD, ISSN, Viện Dinh dưỡng Quốc gia).
+Quy tắc bắt buộc:
+- Nếu có bệnh lý nặng/cần bác sĩ theo dõi chặt (thận mạn, chạy thận, suy tim/gan nặng, thai kỳ có bệnh lý, tiểu đường biến chứng/insulin liều cao, sốc phản vệ nặng): đặt "blockedType":"severe", để mảng trống.
+- Nếu nguyên liệu trùng dị ứng: đặt "blockedType":"allergy_conflict", để mảng trống.
+- Nếu nguyên liệu không ăn được/vô nghĩa/hư hỏng: đặt "blockedType":"invalid_food", để mảng trống.
+- Nếu nguyên liệu quá ít/chỉ toàn gia vị không đủ bữa ăn đầy đủ: đặt "blockedType":"few_ingredients", để mảng trống.
+- Hợp lệ: đặt "blockedType":null. Trả 2-3 món sáng (breakfast) và 3-4 món trưa/tối (meals), mỗi món có 1-2 cách nấu (recipes: label, kcal, ingredients, steps, note). Với 7 ngày (weekPlan: Thứ hai..Chủ nhật), CHỈ trả tên món cho "morning", "lunch", "dinner" và "totalKcal" (KHÔNG sinh chi tiết công thức cho cả 21 bữa ở bước này). Kèm "kcalGuidance" và "advice" (gồm title, points, source: WHO/AHA/ADA/ACR/KDIGO/AASLD/ISSN/Viện Dinh dưỡng Quốc gia).
 
-Trả về DUY NHẤT một đối tượng JSON hợp lệ theo cấu trúc:
+Chỉ trả về JSON đúng cấu trúc:
 {
   "blockedType": null,
   "kcalGuidance": { "targetSummary": "...", "note": "..." },
-  "breakfast": [
-    {
-      "name": "...",
-      "emoji": "🥣",
-      "recipes": [
-        { "label": "Cách 1", "kcal": "310", "ingredients": ["..."], "steps": ["..."], "note": "..." }
-      ]
-    }
-  ],
-  "meals": [
-    {
-      "name": "...",
-      "emoji": "🍲",
-      "recipes": [
-        { "label": "Cách 1", "kcal": "420", "ingredients": ["..."], "steps": ["..."], "note": "..." }
-      ]
-    }
-  ],
-  "weekPlan": [
-    {
-      "day": "Thứ hai",
-      "morning": { "name": "...", "kcal": "320", "ingredients": ["..."], "steps": ["..."], "note": "..." },
-      "lunch": { "name": "...", "kcal": "550", "ingredients": ["..."], "steps": ["..."], "note": "..." },
-      "dinner": { "name": "...", "kcal": "480", "ingredients": ["..."], "steps": ["..."], "note": "..." },
-      "totalKcal": "~1.350 kcal"
-    }
-  ],
-  "advice": [
-    { "title": "...", "points": ["..."], "source": "..." }
-  ]
+  "breakfast": [{ "name": "...", "emoji": "🥣", "recipes": [{ "label": "Cách 1", "kcal": "310", "ingredients": ["..."], "steps": ["..."], "note": "..." }] }],
+  "meals": [{ "name": "...", "emoji": "🍲", "recipes": [{ "label": "Cách 1", "kcal": "420", "ingredients": ["..."], "steps": ["..."], "note": "..." }] }],
+  "weekPlan": [{ "day": "Thứ hai", "morning": "...", "lunch": "...", "dinner": "...", "totalKcal": "~1.350 kcal" }],
+  "advice": [{ "title": "...", "points": ["..."], "source": "..." }]
 }
 `.trim();
 
@@ -3039,241 +3076,241 @@ const DEFAULT_NUTRITION_FACTS = [
     title: "Ổi — Nguồn đạm thực vật bất ngờ",
     text: "100g ổi tươi chứa tới 2,6g protein (ngang nhiều loại rau xanh) và 228mg Vitamin C — cao gấp gần 4 lần cam.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/173044/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/173044/nutrients](https://fdc.nal.usda.gov/food-details/173044/nutrients)"
   },
   {
     title: "Quả bơ — Giàu Kali hơn cả chuối",
     text: "100g bơ cung cấp khoảng 485mg Kali, vượt trội so với mức 358mg Kali trong 100g chuối chín.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/171705/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/171705/nutrients](https://fdc.nal.usda.gov/food-details/171705/nutrients)"
   },
   {
     title: "Chanh dây — Quán quân chất xơ",
     text: "100g ruột chanh dây tươi (cả hạt) chứa 10,4g chất xơ, đáp ứng gần 40% nhu cầu chất xơ mỗi ngày.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/169108/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/169108/nutrients](https://fdc.nal.usda.gov/food-details/169108/nutrients)"
   },
   {
     title: "Mít — Giàu Vitamin B6 & năng lượng",
     text: "100g mít tươi cung cấp 95 kcal và 0,33mg Vitamin B6 (~25% nhu cầu/ngày), hỗ trợ chuyển hóa và thần kinh.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/174687/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/174687/nutrients](https://fdc.nal.usda.gov/food-details/174687/nutrients)"
   },
   {
     title: "Kiwi vàng — Gấp 3 lần Vitamin C của cam",
     text: "100g kiwi vàng chứa 161mg Vitamin C và 1,46mg Vitamin E chống oxy hóa mạnh nhưng chỉ có 63 kcal.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/168153/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/168153/nutrients](https://fdc.nal.usda.gov/food-details/168153/nutrients)"
   },
   {
     title: "Chuối xanh — Kho tinh bột kháng",
     text: "Khi còn xanh, tinh bột trong chuối tồn tại ở dạng tinh bột kháng hoạt động như chất xơ nuôi lợi khuẩn ruột.",
     source: "Viện Dinh dưỡng Quốc gia & USDA",
-    url: "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+    url: "[https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham](https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham)"
   },
   {
     title: "Ớt chuông đỏ — Vượt cam về Vitamin C",
     text: "100g ớt chuông đỏ tươi chứa 128mg Vitamin C, cao gấp hơn 2,4 lần so với 100g cam tươi (53mg).",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/170108/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/170108/nutrients](https://fdc.nal.usda.gov/food-details/170108/nutrients)"
   },
   {
     title: "Bông cải xanh — Đạm cao ngang ổi",
     text: "100g bông cải xanh sống chứa 2,82g protein và 89,2mg Vitamin C, vượt cả lượng đạm của ổi và Vitamin C của cam.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/170379/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/170379/nutrients](https://fdc.nal.usda.gov/food-details/170379/nutrients)"
   },
   {
     title: "Cải bó xôi — Giàu sắt nhưng cần Vitamin C",
     text: "100g cải bó xôi có 2,71mg sắt (hơn cả thịt thăn bò), nhưng axit oxalic làm giảm hấp thu nếu không ăn kèm Vitamin C.",
     source: "USDA & NIH Office of Dietary Supplements",
-    url: "https://ods.od.nih.gov/factsheets/Iron-Consumer/"
+    url: "[https://ods.od.nih.gov/factsheets/Iron-Consumer/](https://ods.od.nih.gov/factsheets/Iron-Consumer/)"
   },
   {
     title: "Cải xoăn (Kale) — Nguồn Vitamin K khổng lồ",
     text: "100g cải xoăn tươi cung cấp 390µg Vitamin K (gấp hơn 3 lần nhu cầu/ngày), hỗ trợ đông máu và chắc xương.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/168421/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/168421/nutrients](https://fdc.nal.usda.gov/food-details/168421/nutrients)"
   },
   {
     title: "Ngò rí — Kho báu Beta-carotene",
     text: "100g lá ngò rí tươi chứa tới 3.930µg Beta-carotene (tiền chất Vitamin A) và 310µg Vitamin K đậm đặc vi chất.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/169997/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/169997/nutrients](https://fdc.nal.usda.gov/food-details/169997/nutrients)"
   },
   {
     title: "Nấm hương phơi nắng — Vitamin D tự nhiên",
     text: "100g nấm hương khô phơi nắng chứa tới 154 IU Vitamin D2 nhờ tia UV chuyển hóa ergosterol trong nấm.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/168436/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/168436/nutrients](https://fdc.nal.usda.gov/food-details/168436/nutrients)"
   },
   {
     title: "Khoai lang ruột cam — Giàu tiền chất Vitamin A",
     text: "100g khoai lang ruột cam cung cấp 8.509µg Beta-carotene, đáp ứng 80–100% nhu cầu Vitamin A mỗi ngày.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/168482/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/168482/nutrients](https://fdc.nal.usda.gov/food-details/168482/nutrients)"
   },
   {
     title: "Hạt bí ngô — Đạm ngang ngửa ức gà",
     text: "100g hạt bí ngô tách vỏ chứa 30,2g protein (gần bằng ức gà chín) và 592mg Magie vượt 140% nhu cầu/ngày.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/170556/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/170556/nutrients](https://fdc.nal.usda.gov/food-details/170556/nutrients)"
   },
   {
     title: "Hạt chia — Hút nước gấp 10–12 lần",
     text: "100g hạt chia khô chứa 34,4g chất xơ và 17,8g Omega-3 (ALA), giúp no lâu và hỗ trợ tiêu hóa hiệu quả.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/170554/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/170554/nutrients](https://fdc.nal.usda.gov/food-details/170554/nutrients)"
   },
   {
     title: "Đậu nành hạt khô — Vua đạm thực vật",
     text: "100g đậu nành khô chứa tới 36,5g protein hoàn chỉnh (đủ 9 axit amin thiết yếu), cao hơn cả thịt bò hay cá cùng trọng lượng.",
     source: "Viện Dinh dưỡng Quốc gia & USDA",
-    url: "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+    url: "[https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham](https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham)"
   },
   {
     title: "Hạt mè (Vừng) — Canxi gấp gần 8 lần sữa",
     text: "100g hạt mè nguyên vỏ chứa tới 975mg Canxi, cao gấp gần 8 lần so với 100ml sữa bò tươi (120mg).",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/170150/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/170150/nutrients](https://fdc.nal.usda.gov/food-details/170150/nutrients)"
   },
   {
     title: "Hạt hướng dương — Đứng đầu về Vitamin E",
     text: "100g nhân hạt hướng dương khô chứa 35,2mg Vitamin E, đáp ứng hơn 230% nhu cầu khuyến nghị mỗi ngày.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/170562/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/170562/nutrients](https://fdc.nal.usda.gov/food-details/170562/nutrients)"
   },
   {
     title: "Sô-cô-la đen (70–85% cacao) — Giàu sắt & Magie",
     text: "100g sô-cô-la đen chứa 11,9mg sắt (gấp hơn 4 lần cải bó xôi) và 228mg Magie cùng polyphenol chống oxy hóa.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/170273/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/170273/nutrients](https://fdc.nal.usda.gov/food-details/170273/nutrients)"
   },
   {
     title: "Trứng gà — Chuẩn mực Protein sinh học",
     text: "100g trứng gà (~2 quả) cung cấp 12,6g protein giá trị sinh học tối đa (100 điểm) và 294mg Choline bổ não.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/171287/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/171287/nutrients](https://fdc.nal.usda.gov/food-details/171287/nutrients)"
   },
   {
     title: "Tôm khô — Đậm đặc đạm gấp 4 lần tôm tươi",
     text: "100g tôm khô Việt Nam chứa tới 75,6g protein và 236mg Canxi do quá trình sấy làm cô đặc dưỡng chất.",
     source: "Viện Dinh dưỡng Quốc gia",
-    url: "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+    url: "[https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham](https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham)"
   },
   {
     title: "Gan heo — Kho sắt heme & Vitamin A",
     text: "100g gan heo tươi chứa 17,9mg sắt dễ hấp thu (gấp 7 lần thịt nạc) và 6.500µg Vitamin A.",
     source: "Viện Dinh dưỡng Quốc gia & USDA",
-    url: "https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham"
+    url: "[https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham](https://viendinhduong.vn/vi/cong-cu-va-tien-ich/gia-tri-dinh-duong-thuc-pham)"
   },
   {
     title: "Cà chua nấu chín — Tăng gấp 3 lần Lycopene",
     text: "Nấu chín cà chua với chút dầu ăn giúp cơ thể hấp thu chất chống oxy hóa Lycopene cao gấp 2–3 lần so với ăn sống.",
     source: "Harvard T.H. Chan School of Public Health",
-    url: "https://nutritionsource.hsph.harvard.edu/"
+    url: "[https://nutritionsource.hsph.harvard.edu/](https://nutritionsource.hsph.harvard.edu/)"
   },
   {
     title: "Cà rốt cắt sau khi luộc — Giữ thêm 25% dưỡng chất",
     text: "Luộc nguyên củ cà rốt rồi mới thái lát giúp giữ lại lượng hợp chất bảo vệ Falcarinol nhiều hơn 25% so với cắt trước.",
     source: "Nghiên cứu Đại học Newcastle (Anh)",
-    url: "https://www.ncl.ac.uk/"
+    url: "[https://www.ncl.ac.uk/](https://www.ncl.ac.uk/)"
   },
   {
     title: "Bông cải xanh hấp nhẹ 3–4 phút tốt hơn luộc",
     text: "Luộc quá 5 phút làm mất >50% Vitamin C, còn hấp cách thủy 3–4 phút giúp giữ trọn hoạt chất quý Sulforaphane.",
     source: "Journal of Agricultural and Food Chemistry",
-    url: "https://pubs.acs.org/journal/jafcau"
+    url: "[https://pubs.acs.org/journal/jafcau](https://pubs.acs.org/journal/jafcau)"
   },
   {
     title: "Nghệ + tiêu đen — Tăng hấp thu Curcumin 2.000%",
     text: "Thêm một nhúm tiêu đen (chứa Piperine) khi dùng nghệ giúp tăng khả năng hấp thu Curcumin lên tới 2.000%.",
     source: "NIH National Center for Complementary and Integrative Health",
-    url: "https://www.nccih.nih.gov/health/turmeric"
+    url: "[https://www.nccih.nih.gov/health/turmeric](https://www.nccih.nih.gov/health/turmeric)"
   },
   {
     title: "Trà xanh vắt chanh — Bảo vệ EGCG gấp 5 lần",
     text: "Thêm vài giọt nước cốt chanh giàu Vitamin C giúp bảo toàn lượng chất chống oxy hóa Catechin trong trà xanh tăng gấp 5 lần.",
     source: "Nghiên cứu Đại học Purdue (Hoa Kỳ)",
-    url: "https://www.purdue.edu/"
+    url: "[https://www.purdue.edu/](https://www.purdue.edu/)"
   },
   {
     title: "Tỏi băm để nghỉ 10 phút trước khi nấu",
     text: "Để tỏi băm nghỉ 10 phút ngoài không khí giúp kích hoạt tối đa kháng sinh tự nhiên Allicin trước khi gặp nhiệt độ cao.",
     source: "Linus Pauling Institute – Oregon State University",
-    url: "https://lpi.oregonstate.edu/mic/food-beverages/garlic"
+    url: "[https://lpi.oregonstate.edu/mic/food-beverages/garlic](https://lpi.oregonstate.edu/mic/food-beverages/garlic)"
   },
   {
     title: "Cơm nguội để qua đêm — Giảm tăng đường huyết",
     text: "Cơm nấu chín để lạnh 12–24 giờ rồi hâm nóng giúp tạo tinh bột kháng, làm giảm calo hấp thu và ổn định đường huyết sau ăn.",
     source: "Asia Pacific Journal of Clinical Nutrition",
-    url: "https://apjcn.nhri.org.tw/"
+    url: "[https://apjcn.nhri.org.tw/](https://apjcn.nhri.org.tw/)"
   },
   {
     title: "Trứng nấu chín hấp thu đạm tốt gấp đôi trứng sống",
     text: "Cơ thể hấp thu tới 91% protein từ trứng nấu chín so với chỉ 51% ở trứng sống, đồng thời tránh cản trở hấp thu Biotin.",
     source: "The Journal of Nutrition",
-    url: "https://jn.nutrition.org/"
+    url: "[https://jn.nutrition.org/](https://jn.nutrition.org/)"
   },
   {
     title: "Dầu ô-liu nguyên chất — 73% chất béo tốt Omega-9",
     text: "Gần 73% chất béo trong dầu ô-liu là axit oleic giúp giảm viêm và bảo vệ cholesterol tốt (HDL) cho tim mạch.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/171413/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/171413/nutrients](https://fdc.nal.usda.gov/food-details/171413/nutrients)"
   },
   {
     title: "Sữa chua Hy Lạp — Đạm gấp đôi sữa chua thường",
     text: "Nhờ lọc bỏ váng sữa lỏng, sữa chua Hy Lạp có lượng protein cao gấp đôi và giảm gần một nửa đường lactose.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/170903/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/170903/nutrients](https://fdc.nal.usda.gov/food-details/170903/nutrients)"
   },
   {
     title: "Ăn rau giàu sắt kèm Vitamin C tăng hấp thu 3–4 lần",
     text: "Kết hợp rau xanh (như cải bó xôi) với ớt chuông, cam hoặc chanh giúp tăng khả năng hấp thu sắt thực vật lên 3–4 lần.",
     source: "NIH Office of Dietary Supplements",
-    url: "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/"
+    url: "[https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/](https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/)"
   },
   {
     title: "Mật ong nguyên chất gần như không bao giờ hỏng",
     text: "Nhờ độ ẩm dưới 18%, pH ~3,9 và hydrogen peroxide tự nhiên, mật ong bảo quản kín có thể giữ nguyên chất lượng hàng nghìn năm.",
     source: "Journal of the Science of Food and Agriculture",
-    url: "https://scijournals.onlinelibrary.wiley.com/journal/10970010"
+    url: "[https://scijournals.onlinelibrary.wiley.com/journal/10970010](https://scijournals.onlinelibrary.wiley.com/journal/10970010)"
   },
   {
     title: "Cùi trắng dưa hấu giúp giảm đau nhức cơ sau tập",
     text: "Phần cùi trắng sát vỏ dưa hấu rất giàu axit amin L-citrulline giúp giãn mạch, tăng lưu thông máu và phục hồi cơ bắp.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/167765/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/167765/nutrients](https://fdc.nal.usda.gov/food-details/167765/nutrients)"
   },
   {
     title: "Khoai tây nướng nguyên vỏ chứa hơn 900mg Kali",
     text: "Một củ khoai tây nướng cả vỏ cung cấp hơn 900mg Kali (nhiều hơn cả 2 quả chuối), vì khoáng chất tập trung sát lớp vỏ.",
     source: "USDA FoodData Central",
-    url: "https://fdc.nal.usda.gov/food-details/170030/nutrients"
+    url: "[https://fdc.nal.usda.gov/food-details/170030/nutrients](https://fdc.nal.usda.gov/food-details/170030/nutrients)"
   },
   {
     title: "Đậu phộng thực chất thuộc họ đậu, không phải hạt cây",
     text: "Đậu phộng mọc dưới đất thuộc họ đậu nhưng sở hữu 25–26% protein và chất béo tốt ngang ngửa hạnh nhân, óc chó.",
     source: "Harvard T.H. Chan School of Public Health",
-    url: "https://nutritionsource.hsph.harvard.edu/"
+    url: "[https://nutritionsource.hsph.harvard.edu/](https://nutritionsource.hsph.harvard.edu/)"
   },
   {
     title: "Cà phê đen nguyên chất — Kho chất chống oxy hóa",
     text: "Một tách cà phê đen không đường chỉ ~2 kcal nhưng cung cấp hàng trăm polyphenol và axit chlorogenic chống oxy hóa.",
     source: "The American Journal of Clinical Nutrition",
-    url: "https://ajcn.nutrition.org/"
+    url: "[https://ajcn.nutrition.org/](https://ajcn.nutrition.org/)"
   },
   {
     title: "Cá hồi cung cấp trực tiếp Omega-3 dạng EPA & DHA",
     text: "Khác với hạt thực vật (chỉ có ALA chuyển hóa <10%), cá hồi cung cấp thẳng EPA và DHA cấu tạo nên não bộ và võng mạc.",
     source: "NIH Office of Dietary Supplements",
-    url: "https://ods.od.nih.gov/factsheets/Omega3FattyAcids-Consumer/"
+    url: "[https://ods.od.nih.gov/factsheets/Omega3FattyAcids-Consumer/](https://ods.od.nih.gov/factsheets/Omega3FattyAcids-Consumer/)"
   },
   {
     title: "Nước hầm xương chứa rất ít Canxi (<5% nhu cầu)",
     text: "Canxi khóa chặt trong xương nên nước hầm xương chứa dưới 5% nhu cầu Canxi/ngày, nhưng lại rất giàu axit amin từ collagen.",
     source: "Food & Nutrition Research",
-    url: "https://foodandnutritionresearch.net/"
+    url: "[https://foodandnutritionresearch.net/](https://foodandnutritionresearch.net/)"
   }
 ];
 
