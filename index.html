@@ -1063,7 +1063,91 @@ textarea {
   margin-top: 8px;
   color: #6b8577;
 }
+/* Nutrition Fact Card */
+.fact-box {
+  background: linear-gradient(135deg, var(--g9), var(--g7));
+  color: #fff;
+  border-radius: 28px;
+  padding: 36px 32px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 18px 40px -18px rgba(20, 83, 45, 0.55);
+}
 
+.fact-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.fact-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #dcfce7;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.fact-link {
+  display: block;
+  color: #fff;
+  text-decoration: none;
+  padding: 6px 0;
+  transition: opacity 0.2s;
+}
+
+.fact-link:hover {
+  opacity: 0.92;
+}
+
+.fact-title {
+  font-family: var(--serif);
+  font-size: clamp(1.3rem, 2.4vw, 1.75rem);
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.fact-text {
+  color: #ecfdf5;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  max-width: 72ch;
+}
+
+.fact-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.86rem;
+  color: #bbf7d0;
+}
+
+.fact-next-btn {
+  background: #fff;
+  color: var(--g9);
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font: 600 0.86rem var(--sans);
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.fact-next-btn:hover {
+  background: var(--g1);
+}
 /* CTA + FAQ */
 .cta {
   background: linear-gradient(135deg, var(--g9), var(--g7));
@@ -1412,12 +1496,22 @@ footer p {
   </section>
 
   <!-- CTA -->
-  <section class="alt">
+  <!-- Fact dinh dưỡng ngẫu nhiên -->
+  <section class="alt" id="fact-section">
     <div class="wrap">
-      <div class="cta glass center rv" style="border-radius:32px">
-        <h2>Bữa ăn tiếp theo của bạn có thể tốt hơn</h2>
-        <p class="lead">Chọn tình trạng sức khỏe, thêm nguyên liệu và nhận thực đơn cho cả tuần.</p>
-        <a href="#thu" class="btn">Tạo thực đơn của tôi</a>
+      <div class="fact-box rv">
+        <div class="fact-top">
+          <span class="fact-badge">💡 Có thể bạn chưa biết</span>
+          <button type="button" class="fact-next-btn" id="btnNextFact">🔄 Xem fact khác</button>
+        </div>
+        <a href="https://viendinhduong.vn" target="_blank" rel="noopener noreferrer" class="fact-link" id="factLink">
+          <h3 class="fact-title" id="factTitle">Đang tải sự thật dinh dưỡng...</h3>
+          <p class="fact-text" id="factText">Mỗi lần tải lại trang sẽ hiển thị một kiến thức dinh dưỡng thú vị kèm nguồn khoa học uy tín.</p>
+        </a>
+        <div class="fact-foot">
+          <span id="factSource">Nguồn: Viện Dinh dưỡng Quốc gia &amp; USDA</span>
+          <span>Bấm vào nội dung để xem trang nguồn ↗</span>
+        </div>
       </div>
     </div>
   </section>
@@ -1709,6 +1803,81 @@ function renderQuickFoods() {
       } else {
         ingredients.push(food);
       }
+      /* Nạp và hiển thị ngẫu nhiên Nutrition Fact từ file facts.json (0 tốn token) */
+const FALLBACK_FACTS = [
+  {
+    title: "Ổi — Nguồn đạm thực vật bất ngờ",
+    text: "100g ổi tươi chứa tới 2,6g protein (ngang nhiều loại rau xanh) và 228mg Vitamin C — cao gấp gần 4 lần cam.",
+    source: "USDA FoodData Central",
+    url: "https://fdc.nal.usda.gov/food-details/173044/nutrients"
+  },
+  {
+    title: "Quả bơ — Giàu Kali hơn cả chuối",
+    text: "100g bơ cung cấp khoảng 485mg Kali, vượt trội so với mức 358mg Kali trong 100g chuối chín.",
+    source: "USDA FoodData Central",
+    url: "https://fdc.nal.usda.gov/food-details/171705/nutrients"
+  },
+  {
+    title: "Nghệ + tiêu đen — Tăng hấp thu Curcumin 2.000%",
+    text: "Thêm một nhúm tiêu đen (chứa Piperine) khi dùng nghệ giúp tăng khả năng hấp thu Curcumin lên tới 2.000%.",
+    source: "NIH National Center for Complementary and Integrative Health",
+    url: "https://www.nccih.nih.gov/health/turmeric"
+  }
+];
+
+let loadedFacts = [...FALLBACK_FACTS];
+let currentFactIndex = -1;
+
+function showRandomFact() {
+  if (!loadedFacts.length) return;
+  const lastSavedIdx = Number(localStorage.getItem("nutricare_last_fact_idx") ?? -1);
+  let nextIdx = Math.floor(Math.random() * loadedFacts.length);
+
+  if (loadedFacts.length > 1) {
+    let tries = 0;
+    while ((nextIdx === currentFactIndex || nextIdx === lastSavedIdx) && tries < 10) {
+      nextIdx = Math.floor(Math.random() * loadedFacts.length);
+      tries++;
+    }
+  }
+
+  currentFactIndex = nextIdx;
+  localStorage.setItem("nutricare_last_fact_idx", String(nextIdx));
+
+  const item = loadedFacts[nextIdx];
+  const linkEl = $("#factLink");
+  const titleEl = $("#factTitle");
+  const textEl = $("#factText");
+  const sourceEl = $("#factSource");
+
+  if (linkEl && item.url) linkEl.href = item.url;
+  if (titleEl) titleEl.textContent = item.title || "Sự thật dinh dưỡng thú vị";
+  if (textEl) textEl.textContent = item.text || "";
+  if (sourceEl) sourceEl.textContent = `Nguồn: ${item.source || "Dữ liệu dinh dưỡng uy tín"}`;
+}
+
+async function initNutritionFacts() {
+  showRandomFact();
+  try {
+    const res = await fetch("./facts.json", { cache: "no-cache" });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data) && data.length) {
+        loadedFacts = data;
+        showRandomFact();
+      }
+    }
+  } catch {
+    // Dùng FALLBACK_FACTS nếu mở file cục bộ chưa qua server
+  }
+}
+
+const btnNextFact = $("#btnNextFact");
+if (btnNextFact) {
+  btnNextFact.onclick = () => showRandomFact();
+}
+
+initNutritionFacts();
       renderIngredients();
     };
   });
