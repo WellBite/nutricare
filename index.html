@@ -2,14 +2,17 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NutriCare – Ăn gì để khỏe ?</title>
 <meta name="description" content="Nhập tình trạng sức khỏe và dị ứng, chụp ảnh thực phẩm có sẵn, NutriCare gợi ý món ăn, cách nấu, kcal và thực đơn 7 ngày.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316a34a'/%3E%3Cpath d='M32 46c-10-3-13-13-10-21 10 0 18 5 10 21z' fill='white'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
 <style>
-:root{--g9:#14532d;--g7:#15803d;--g6:#16a34a;--g4:#4ade80;--g1:#dcfce7;--g0:#f0fdf4;--ink:#10281a;--mut:#4b6355;--line:#d5e8dc;--warn:#b45309;--wbg:#fffbeb;
---serif:"Fraunces",Georgia,serif;--sans:"Be Vietnam+Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{
+  --g9:#14532d;--g7:#15803d;--g6:#16a34a;--g4:#4ade80;--g1:#dcfce7;--g0:#f0fdf4;
+  --ink:#10281a;--mut:#4b6355;--line:#d5e8dc;--warn:#b45309;--wbg:#fffbeb;
+  --serif:"Fraunces",Georgia,serif;--sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
+}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{font-family:var(--sans);color:var(--ink);background:#fff;line-height:1.65;overflow-x:hidden}
@@ -36,16 +39,17 @@ h3{font-size:1.2rem;margin-bottom:6px}
 
 .glass{background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;box-shadow:0 14px 36px -18px rgba(16,40,26,.16)}
 
-/* header */
+/* Header */
 header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
 .logo{display:inline-flex;align-items:center;gap:10px;font:700 1.4rem var(--serif);color:var(--g9)}
 .logo svg{width:38px;height:38px;flex:0 0 auto}
-.logo b{color:var(--g6)}
+.logo-text{display:inline-flex;align-items:baseline;letter-spacing:-0.01em}
+.logo-text b{color:var(--g6)}
 .nav ul{display:flex;gap:26px;list-style:none;font-weight:500;font-size:.95rem}
 .nav ul a:hover{color:var(--g6)}
 
-/* hero */
+/* Hero */
 .hero{position:relative;padding:72px 0 96px;background:radial-gradient(900px 500px at 85% 0,var(--g1),transparent 70%),linear-gradient(#fff,var(--g0))}
 .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.5;animation:float 12s ease-in-out infinite;pointer-events:none}
 @keyframes float{50%{transform:translate(30px,-30px)}}
@@ -63,7 +67,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdro
 .stack .c1,.stack .c3{animation:bob 7s ease-in-out infinite}.stack .c2{animation:bob 7s ease-in-out -3s infinite}
 @keyframes bob{50%{translate:0 -10px}}
 
-/* cards */
+/* Cards */
 .grid{display:grid;gap:22px;margin-top:44px}
 .g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 .g3{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
@@ -72,7 +76,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdro
 .card p{color:var(--mut);font-size:.96rem}
 .alt{background:var(--g0)}
 
-/* tool */
+/* Interactive Tool */
 .tool{padding:30px;margin-top:40px}
 .tool h3{font-family:var(--sans);font-weight:600;font-size:1rem;margin:22px 0 10px;color:var(--ink)}
 .tool h3:first-child{margin-top:0}
@@ -86,7 +90,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdro
 .custom-box input[type="text"],textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;font:inherit;background:#fff;color:var(--ink)}
 textarea{min-height:70px;resize:vertical}
 
-/* photo & ingredient scanner */
+/* Photo & Ingredient Scanner */
 .scanner-box{background:var(--g0);border:1.5px dashed #9fd4b3;border-radius:18px;padding:18px;margin-top:8px}
 .scanner-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
@@ -120,6 +124,7 @@ textarea{min-height:70px;resize:vertical}
 .status-msg{margin-top:12px;font-size:.92rem;color:var(--mut);min-height:22px}
 .status-msg.err{color:#b91c1c;font-weight:500}
 
+/* Results */
 #out{margin-top:36px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
 .tab{padding:10px 20px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:600 .95rem var(--sans);cursor:pointer}
@@ -153,7 +158,7 @@ textarea{min-height:70px;resize:vertical}
 .adv h4{color:var(--g9)}.adv li{margin:4px 0 0 18px;color:var(--mut);font-size:.95rem}
 .adv small{display:block;margin-top:8px;color:#6b8577}
 
-/* cta + faq */
+/* CTA, FAQ & Footer */
 .cta{background:linear-gradient(135deg,var(--g9),var(--g7));color:#fff;border-radius:32px;padding:60px 28px;position:relative;overflow:hidden}
 .cta h2{color:#fff}.cta .lead{color:#d1fae5}
 .cta .btn{background:#fff;color:var(--g9);margin-top:24px}
@@ -162,27 +167,30 @@ textarea{min-height:70px;resize:vertical}
 .faq summary{cursor:pointer;padding:16px 0;font-weight:600;color:var(--g9)}
 .faq p{padding-bottom:16px;color:var(--mut)}
 footer{background:var(--g0);padding:44px 0;font-size:.88rem;color:var(--mut);border-top:1px solid var(--line)}
-footer .f-logo{display:inline-flex;align-items:center;gap:8px;font:700 1.25rem var(--serif);color:var(--g9)}
+footer .f-logo{display:inline-flex;align-items:baseline;font:700 1.25rem var(--serif);color:var(--g9)}
+footer .f-logo b{color:var(--g6)}
 footer p{margin-top:10px;max-width:90ch}
 .rv{opacity:0;translate:0 24px;transition:opacity .7s,translate .7s}.rv.on{opacity:1;translate:0}
 @media(max-width:860px){.hgrid{grid-template-columns:1fr}.stack{min-height:360px}.nav ul{display:none}.dish-cols{grid-template-columns:1fr}section{padding:64px 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;translate:0}}
-@media print{header,.hero,.alt,.cta,.faq,#tool .tool,.tabs,footer .nobr{display:none}}
+@media print{header,.hero,.alt,.cta,.faq,#thu .tool,.tabs,footer .nobr{display:none}}
 </style>
 </head>
 <body>
+<!-- Thanh điều hướng dính đầu trang -->
 <header><div class="wrap nav">
   <a href="#top" class="logo" aria-label="NutriCare">
     <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
       <rect width="64" height="64" rx="18" fill="#16a34a"/>
       <path d="M18 44c2-16 14-26 30-26-1 17-10 27-30 26z" fill="#fff"/>
       <path d="M20 42c8-7 16-14 25-21" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/>
-    </svg>Nutri<b>Care</b></a>
+    </svg><span class="logo-text">Nutri<b>Care</b></span></a>
   <ul><li><a href="#loi-ich">Lợi ích</a></li><li><a href="#tinh-nang">Tính năng</a></li><li><a href="#thu">Dùng thử</a></li><li><a href="#faq">Hỏi đáp</a></li></ul>
   <a href="#thu" class="btn p" style="padding:10px 20px">Bắt đầu</a>
 </div></header>
 
 <main id="top">
+<!-- Khu vực Hero -->
 <section class="hero">
   <div class="blob" style="width:340px;height:340px;background:#bbf7d0;top:-80px;left:-80px"></div>
   <div class="blob" style="width:260px;height:260px;background:#86efac;bottom:-60px;right:20%;animation-delay:-5s"></div>
@@ -216,6 +224,7 @@ footer p{margin-top:10px;max-width:90ch}
   </div>
 </section>
 
+<!-- Phần Lợi ích -->
 <section id="loi-ich"><div class="wrap center rv">
   <h2>Vì sao nên chọn bữa ăn theo tình trạng sức khỏe</h2>
   <p class="lead">Cùng một món, người này ăn tốt nhưng người khác lại cần tránh. NutriCare giúp bạn khỏi phải tự đoán.</p>
@@ -227,6 +236,7 @@ footer p{margin-top:10px;max-width:90ch}
   </div>
 </div></section>
 
+<!-- Phần Tính năng -->
 <section id="tinh-nang" class="alt"><div class="wrap">
   <div class="center rv"><h2>Những gì NutriCare làm cho bạn</h2><p class="lead">Chọn thông tin, quét ảnh thực phẩm (nếu có) và nhận ngay thực đơn phù hợp.</p></div>
   <div class="grid g3 rv">
@@ -239,6 +249,7 @@ footer p{margin-top:10px;max-width:90ch}
   </div>
 </div></section>
 
+<!-- Khu vực Dùng thử tương tác -->
 <section id="thu"><div class="wrap">
   <div class="center rv"><h2>Dùng thử ngay</h2><p class="lead">Chọn những mục đúng với bạn, thêm thực phẩm nếu muốn rồi bấm tạo thực đơn.</p></div>
   <div class="glass tool rv">
@@ -325,6 +336,7 @@ footer p{margin-top:10px;max-width:90ch}
     <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
   </div>
 
+  <!-- Khu vực hiển thị kết quả 3 tab -->
   <div id="out" hidden>
     <div class="tabs" role="tablist">
       <button type="button" class="tab" role="tab" data-t="p1" aria-selected="true">Món gợi ý</button>
@@ -337,6 +349,7 @@ footer p{margin-top:10px;max-width:90ch}
   </div>
 </div></section>
 
+<!-- Banner kêu gọi hành động -->
 <section class="alt"><div class="wrap">
   <div class="cta glass center rv" style="border-radius:32px">
     <h2>Bữa ăn tiếp theo của bạn có thể tốt hơn</h2>
@@ -345,6 +358,7 @@ footer p{margin-top:10px;max-width:90ch}
   </div>
 </div></section>
 
+<!-- Câu hỏi thường gặp -->
 <section id="faq"><div class="wrap rv">
   <div class="center"><h2>Câu hỏi thường gặp</h2></div>
   <div class="faq">
@@ -358,8 +372,9 @@ footer p{margin-top:10px;max-width:90ch}
 </div></section>
 </main>
 
+<!-- Chân trang -->
 <footer><div class="wrap">
-  <div class="f-logo">NutriCare</div>
+  <div class="f-logo">Nutri<b>Care</b></div>
   <p><b>Lưu ý quan trọng:</b> nội dung chỉ mang tính thông tin, không phải chẩn đoán hay điều trị y tế, và không thay thế tư vấn của bác sĩ. Nếu có triệu chứng bất thường hoặc đang điều trị bệnh, hãy hỏi ý kiến nhân viên y tế trước khi thay đổi chế độ ăn.</p>
   <p>Nguồn tham khảo: WHO – Hướng dẫn về natri; AHA – Khuyến cáo chế độ ăn tim mạch; ADA – Standards of Care (dinh dưỡng); ACR 2020 – Hướng dẫn điều trị gút; KDIGO 2024 – Bệnh thận mạn; AASLD 2023 – Gan nhiễm mỡ; ISSN – Protein và tập luyện; Viện Dinh dưỡng Quốc gia – Bảng thành phần thực phẩm Việt Nam.</p>
 </div></footer>
@@ -417,7 +432,6 @@ const sel = { c: new Set(["normal"]), a: new Set(["none"]) };
 let ingredients = [];
 let imageBase64 = "";
 let imageMimeType = "image/jpeg";
-let hasScannedPhoto = false;
 let mediaStream = null;
 
 function setStatus(msg, isErr = false) {
@@ -487,6 +501,21 @@ renderChips("#alls", ALL, "a", key => {
   syncAllergyChips();
 });
 
+function escapeAttr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
 function renderQuickFoods() {
   const box = $("#quickFoods");
   box.innerHTML = QUICK_BASIC_FOODS.map(name => {
@@ -544,8 +573,7 @@ function renderIngredients() {
 
 function addIngredientText(raw) {
   const parts = String(raw || "")
-    .split(/[,;
-]+/)
+    .split(/[,;\n]+/)
     .map(s => s.trim())
     .filter(Boolean);
   if (!parts.length) return;
@@ -572,21 +600,6 @@ $("#newIngInputManual").addEventListener("keydown", e => {
   if (e.key === "Enter") { e.preventDefault(); $("#btnAddIngManual").click(); }
 });
 
-function escapeAttr(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
 function stopCameraStream() {
   if (mediaStream) {
     mediaStream.getTracks().forEach(t => t.stop());
@@ -600,7 +613,6 @@ function stopCameraStream() {
 function applyCapturedImage(dataUrl) {
   imageBase64 = dataUrl.split(",")[1] || "";
   imageMimeType = "image/jpeg";
-  hasScannedPhoto = false;
   $("#photoPreview").src = dataUrl;
   $("#previewWrap").hidden = false;
   $("#scannedEditBox").hidden = true;
@@ -708,7 +720,6 @@ $("#galleryInput").onchange = async e => { await handleSelectedPhotoFile(e.targe
 $("#btnClearPhoto").onclick = () => {
   stopCameraStream();
   imageBase64 = "";
-  hasScannedPhoto = false;
   $("#cameraFallbackInput").value = "";
   $("#galleryInput").value = "";
   $("#photoPreview").removeAttribute("src");
@@ -803,7 +814,6 @@ $("#btnScanPhoto").onclick = async () => {
     if (!Array.isArray(list) || !list.length) {
       throw new Error("Chưa nhận diện được thực phẩm rõ ràng trong ảnh. Bạn có thể chọn nhanh hoặc tự nhập bên dưới.");
     }
-    hasScannedPhoto = true;
     addIngredientText(list.join(", "));
     $("#scannedEditBox").hidden = false;
     $("#manualIngSection").hidden = true;
@@ -823,8 +833,7 @@ function getAllergyList() {
   });
   if (sel.a.has("other")) {
     const custom = $("#otherAllergyInput").value
-      .split(/[,;
-]+/)
+      .split(/[,;\n]+/)
       .map(s => s.trim())
       .filter(Boolean);
     items.push(...custom);
